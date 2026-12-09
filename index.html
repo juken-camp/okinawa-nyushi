@@ -3339,6 +3339,41 @@ function hijuTxt(j){
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
 
+/* 2026-12-10 開邦高校 令和9年度募集要項本文照合 */
+(function applyKaihoR9(D,S){
+ const year="令和9年度",day="2026-12-10",id="kaiho-r9-dec-guidelines",page="https://www.kaiho-h.open.ed.jp/2026/11/9-4.html",url="https://www.kaiho-h.open.ed.jp/reiwa9nendoboshuyoko.pdf#page=6";
+ const ids=["kaiho-g","kaiho-art-music","kaiho-art-art"];
+ if(ids.some(k=>!D[k]||D[k].schoolName!=="開邦"))throw Error("kaiho record missing");
+ if(!S.some(s=>s.source_id===id))S.push({source_id:id,school_name:"開邦",department:"",title:"令和9年度入学者選抜募集要項",target_year:year,source_type:"募集要項・特色選抜配点",official_page_url:page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:"4-10,13",printed_page:"3-9,12",heading:"特色選抜・一般選抜",summary:"2026年11月4日掲載。募集定員・出願条件・配点・実績提出方法を確認。",last_checked:day,link_status:"confirmed"});
+ for(const key of ids){
+  const r=D[key],q=r.specialSelection,g=key==="kaiho-g",music=key==="kaiho-art-music",avg=g?"4.3":"3.5";
+  r.schoolAdmissionPageUrl=page;r.sourceIds=[...new Set([id,...(r.sourceIds||[])])];
+  r.referenceYear=year;r.status="current_confirmed";r.r9PublicationStatus="school_detail_partial";r.dataCompleteness="school_detail_partial";r.reviewRequired=true;
+  const message="令和9年度募集要項で配点、出願条件、募集人員、実績申請、一般選抜比重を確認。実績ランク別の詳細基準表は令和8年度参考資料のまま。";
+  r.reviewReasons=[message];r.r9Audit={...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message};
+  r.basic.attendanceArea="県全域";
+  r.basic.specialQuotaNumber=g?54:10;r.basic.specialQuotaOfficialText=g?"外部募集約120人の40%以内＋特別枠5%以内（約54人）":"定員の40%以内＋特別枠5%程度（10人と学校が明記）";
+  if(g){r.basic.capacity=200;r.basic.internalAdvancementExpected=80;r.basic.externalRecruitmentCapacity=120;r.basic.externalRecruitmentNotes="入学定員200人、内部進学予定約80人を除く外部募集約120人。特色約54人。";r.basic.generalQuotaFormula="外部募集約120人から特色選抜合格者数を差し引く";r.basic.generalQuotaNumberIfMaxSpecial=66;}
+  else {r.basic.capacity=20;r.basic.generalQuotaNumberIfMaxSpecial=10;}
+  q.referenceYear=year;q.scoringPublicationStatus="confirmed";q.quotaNumber=r.basic.specialQuotaNumber;q.quotaOfficialText=r.basic.specialQuotaOfficialText;
+  q.eligibility=["沖縄県内の中学校等に在籍し、募集年度3月に卒業見込み","3年間の全教科評定平均"+avg+"以上（帰国子女等は例外）","3年間の無届欠席5回以内"];
+  q.applicationRequirements=["志望学科の教育内容に関心と明確な目的を持つこと","評定平均は5段階評定を単純平均し、小数第2位を四捨五入","3年間の無届欠席5回以内"];
+  q.activityEvidenceRequired=false;q.schoolApplicationForm="学校独自様式1（実績申請書）"+(music?"・学校独自様式2（専攻名・課題曲）":"");
+  q.evidenceDocuments=["実績申請書は必須。実績なしの場合も提出","特別活動・課外活動1項目は証明不要、部活動等1項目と資格1項目は該当する場合に証明を添付","全実績は調査書への記載が必要。英検・漢検・数検は小学校取得分も対象","団体実績は本人の参加を証明する資料、美術の受賞実績は作品画像も添付",...(music?["専攻名・課題曲をWeb登録し、選択課題A・Bの楽譜写しを中学校経由で郵送"]:g?[]:["1年以内に本人が制作した平面作品1点の画像をWeb登録し、当日に実物持参"])];
+  q.notes=["特色で使用する県学力検査は各教科50点部分のみ。","独自検査・実技および面接は2027年2月18日。","実績ランク別基準は令和9年度版未確認。"];
+  q.scoring=[{item:"学力検査",points:g?385:280},{item:"調査書",points:265},{item:"面接",points:35},{item:g?"学校独自検査":"実技検査",points:g?315:420},{item:"合計",points:1000}];
+  q.summary=q.selectionMethod=g?"1000点＝学力385＋調査書265＋面接35＋独自検査315。":"1000点＝学力280＋調査書265＋面接35＋実技420。";
+  if(g)q.schoolIndependentTest={required:true,points:315,details:"社会・英語・理科・数学各50点と作文・読解表現25点を合計して1.4倍。作文40分、4教科各25分。"};
+  else q.practicalTest={...q.practicalTest,required:true,points:420,format:music?"コールユーブンゲン視唱・新曲視唱・ピアノ音階・専攻別演奏":"鉛筆デッサン",duration:music?null:"120分",details:music?"共通3課題と専攻別演奏。課題曲と提出条件は公式要項参照。":"120分。別途自作平面作品を登録・持参。"};
+  r.generalSelection.notes=["一般選抜は調査書と学力検査等の比重4:6。面接を実施し、芸術科は実技も実施。"];
+  r.fieldStatus={...r.fieldStatus,specialEligibility:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"previous_reference"};
+  r.userSummary={...r.userSummary,headline:year+"。"+q.summary,special:q.summary,achievements:"実績申請方法は令和9年度確認済み。ランク別基準は令和8年度参考。"};
+  r.preparationGuide={year,checked:day,points:[q.summary,g?"学力は（国語×1.5＋他4教科）×1.4、独自検査は225点×1.4。":"学力は5教科250点×1.12。","調査書265点＝評定165＋特別活動20＋部活動・資格80。評定は実技4教科を1.5倍。","出願評定平均"+avg+"以上、無届欠席5回以内。",g?"外部募集約120人、特色約54人。":music?"音楽実技420点。専攻名・課題曲と楽譜の提出が必要。":"美術実技420点（鉛筆デッサン120分）。自作平面作品も提出・持参。","実績申請書は実績なしでも必須。ランク別基準は令和8年度参考。"],sourceId:id,pdfPages:[4,5,6,7,8,9,10,13],status:"checked"};
+  if(q.scoring.slice(0,-1).reduce((a,b)=>a+b.points,0)!==1000)throw Error("kaiho scoring total");
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberKaiho={date:day,programs:3};}
+})(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
