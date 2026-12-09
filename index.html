@@ -3374,6 +3374,50 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberKaiho={date:day,programs:3};}
 })(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 那覇西高校 令和9年度公式資料照合 */
+(function applyNahanishiR9(D,R,S){
+ const year="令和9年度",day="2026-12-10",page="https://www.nahanishi-h.open.ed.jp/post-25.html",base="https://www.nahanishi-h.open.ed.jp/";
+ const uniq=a=>[...new Set(a)];
+ const addSource=(id,title,file,kind,pages)=>{if(!S.some(s=>s.source_id===id))S.push({source_id:id,school_name:"那覇西",department:"",title,target_year:year,source_type:kind,official_page_url:page,direct_file_url:base+file,file_format:"PDF",pdf_viewer_page:pages,heading:kind,summary:"令和9年度の学校公式資料",last_checked:day,link_status:"confirmed"});return id};
+ const main=addSource("nahanishi-r9-dec-main","令和9年度入学者選抜募集要項","a5e2521b23dfde5e49e8bb525d6eac57fcf3208c.pdf","募集要項","3-7,10,15-18"),method=addSource("nahanishi-r9-dec-method","令和9年度特色選抜方法","51a60a83546e0d31528a2267eaddd522edd0f070.pdf","特色選抜配点","1-3"),rank=addSource("nahanishi-r9-dec-rank","令和9年度特色選抜実績ランク表","fea983dd1e905d97a913265118ee58a31aa0a49c.pdf","特色選抜実績ランク表","1-3"),qa=addSource("nahanishi-r9-dec-qa","令和9年度入試説明会の質疑応答","59e3fd289c2b5b38f44486b0f49f86646e5c4c61.pdf","評定平均算出方法","1");
+ const configs=[
+ {id:"nahanishi-f",cap:240,quota:60,pct:25,total:800,grades:300,activity:200,lead:50,groups:[
+ ["文化","一般",["全国最優秀・優秀・金賞","全国・九州入賞、県最優秀相当","県優良以上相当","県佳作・入選、地区金賞相当","その他"]],
+ ["文化","NHK合唱",[null,"金","銀","銅","その他"]],["文化","沖縄県合唱",[null,null,"金","銀","銅"]],["文化","県吹奏楽",[null,null,"金","銀・Bパート最優秀","銅"]],
+ ["スポーツ","中体連・競技団体",["全国出場","九州出場・指定強化選手","県ベスト4相当以上","地区準優勝相当以上","その他"]],
+ ["社会・ボランティア","表彰",["全国","九州","県","地区","その他"]],
+ ["資格","英検",["2級以上","準2級プラス","準2級","3級","その他"]],["資格","漢検",[null,"2級以上","準2級","3級","その他"]],["資格","数検",["2級以上","2級の片方の技能のみ","準2級","3級","その他"]],
+ ["資格","書道",[null,null,null,"有段者","その他"]],["資格","硬筆・毛筆",[null,null,null,"3級以上","その他"]],["資格","剣道・空手",[null,null,null,"1級以上","その他"]],["資格","柔道",[null,null,null,"3級以上","その他"]],
+ ["特別活動","生徒会・学級",["生徒会長","生徒会副会長","正副級長"]],["特別活動","部活動",[null,"部長・クラブキャプテン"]]
+ ],rankNotes:["文化・スポーツ・社会・資格から最上位1件（200点満点）。特別活動は別に50点満点、調査書で証明し3年間で1回加点。各ランクの具体的得点は非公表。"]},
+ {id:"nahanishi-jin",cap:80,quota:36,pct:45,total:720,grades:150,activity:280,lead:30,groups:[
+ ["英語系資格（150点枠）","英検",["2級以上","準2級プラス","準2級"]],["英語系資格（150点枠）","TOEFL等",["英検2級相当","英検準2級プラス相当","英検準2級相当"]],
+ ["英語系コンテスト（50点枠）","出場",["県大会以上","地区大会","校内大会"]],["海外学習（50点枠）","留学・外国での学習",["6か月以上","1か月以上6か月未満","1か月未満"]],
+ ["国際交流（30点枠）","交流体験",["校外事業","校内事業（国際交流役員）"]],["特別活動（30点枠）","生徒会・学級・部活動",["生徒会長","生徒会副会長・部長・副部長","正副級長"]]
+ ],rankNotes:["英語系実績の4区分は合計280点満点。英検・TOEFL等は同一枠で3年間に1回。各区分・特別活動はそれぞれ3年間で1回。全実績を調査書に記載。ランク別得点は非公表。"]},
+ {id:"nahanishi-tai",cap:40,quota:20,pct:50,total:950,grades:150,activity:150,lead:0,groups:[["スポーツ","専攻種目",["全国入賞・ベスト8","全国出場","九州入賞・ベスト8","九州出場・県強化選手・県選抜","県ベスト4","県出場・地区選抜","地区大会"]]],rankNotes:["専攻種目の実績2件を申請し、高得点の1件を採用（150点満点）。ランク別得点は非公表。"]}
+ ];
+ for(const c of configs){
+  const r=D[c.id];if(!r||r.schoolName!=="那覇西")throw Error("missing "+c.id);
+  const f=c.id.endsWith("-f"),j=c.id.endsWith("-jin"),t=c.id.endsWith("-tai"),q=r.specialSelection,b=r.basic,g=r.generalSelection,rid=c.id+"-r9-dec-ranks";
+  const rows=c.groups.flatMap(([category,activityName,values])=>values.flatMap((criteria,i)=>criteria?[{category,activityName,rank:"ABCDEFG"[i],criteria,points:null}]:[]));
+  if(!R.some(x=>x.achievementId===rid))R.push({achievementId:rid,schoolName:"那覇西",recordIds:[c.id],referenceYear:year,status:"confirmed",sourceIds:[rank],rows,notes:c.rankNotes});
+  Object.assign(b,{capacity:c.cap,specialQuotaNumber:c.quota,specialQuotaNumberType:"maximum_based_on_percentage",specialQuotaPercent:c.pct,specialQuotaPercentDecimal:c.pct/100,specialQuotaOfficialText:c.quota+"人以内（"+c.pct+"%）",generalQuotaNumberIfMaxSpecial:c.cap-c.quota,generalQuotaFormula:"定員から特色選抜合格者数を差し引く",attendanceArea:f?"那覇市・浦添市・西原町・豊見城市及び規則別表第2の地域":"県全域",outsideAreaNotes:f?"通学区域外は定員の10%以内。":null});
+  const profile=["志望学科への関心と明確な目的意識","目標に向かって粘り強く学び、他者との関わりを大切にする",f?"学習と部活動を両立し、進路実現に努力する":j?"国際交流に積極的に関わり、国際社会に貢献する意欲がある":"競技能力を伸ばし、スポーツの知識を深める意欲がある"];
+  const req=f?["3年間で評定1がないこと"]:j?["3年間の全教科評定平均3.3以上（27評定の合計÷27、小数第2位四捨五入）","3年間で評定1がないこと","英語系実績の4区分のうち1つ以上に該当すること"]:["入学後に専攻種目の部活動を3年間継続することが望ましい（必須条件とは区別）"];
+  const activityName=j?"英語系資格・交流等":t?"部活動・実績":"部活動・資格取得等";
+  const scoring=[{item:"学力検査",points:250},{item:"調査書・教科評定",points:c.grades},{item:activityName,points:c.activity,...(j?{notes:"英検・TOEFL等150、英語コンテスト50、海外学習50、国際交流30"}:{})},...(c.lead?[{item:"特別活動",points:c.lead}]:[]),...(j?[{item:"英語自己紹介",points:10}]:[]),...(t?[{item:"実技検査",points:400}]:[])];
+  if(scoring.reduce((a,v)=>a+v.points,0)!==c.total)throw Error("score mismatch "+c.id);
+  const summary=c.total+"点＝学力250＋評定"+c.grades+"＋"+activityName+c.activity+(c.lead?"＋特別活動"+c.lead:"")+(j?"＋英語自己紹介10":"")+(t?"＋実技400":"")+"。面接の"+(j?"日本語部分":"評価")+"はA・B・C。";
+  const evidence=f?["文化・スポーツ・社会・資格の最上位1件をWeb出願で添付。該当実績なしの場合は実績申告書を添付。","特別活動は調査書に記載。"]:j?["英検・TOEFL等と英語コンテストは該当区分ごとに最上位1件を添付。","海外学習・国際交流の証明資料がない場合は実績申告書を添付。すべての実績を調査書に記載。"]:["専攻種目の上位実績2件をWeb添付。採点は高得点1件。実績なしの場合は実績申告書を添付。","実技検査種目調査書は学校指定様式を紙で提出（中学校公印）。"];
+  Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",quotaNumber:c.quota,quotaPercent:c.pct,quotaOfficialText:b.specialQuotaOfficialText,specialFrame:b.specialFrame,eligibility:["県内の中学校等に在籍し志望学科への関心・適性があること",...req.filter(x=>!x.includes("望ましい"))],applicationRequirements:req,desiredStudentProfile:profile,activityFields:f?["文化","スポーツ","社会・ボランティア","資格","特別活動"]:j?["英語資格","英語コンテスト","海外学習","国際交流","特別活動"]:["専攻種目の競技実績"],evaluationItems:scoring.map(x=>x.item).concat("個人面接"),activityEvidenceRequired:j?null:false,evidenceDocuments:evidence,schoolApplicationForm:"実績申告書（該当時）"+(t?"・実技検査種目調査書":""),otherDocuments:t?["中3の新体力テスト記録を実技検査種目調査書に記入"]:null,interview:{required:true,format:"個人面接",duration:"約5分",points:j?10:null,details:j?"英語自己紹介約1分（10点）、英語での質疑応答なし。日本語面接はA・B・C。":"A・B・Cの3段階評価。"},practicalTest:t?{required:true,format:"専攻種目実技",points:400,details:"陸上・水泳・柔道・ハンドボール・男子サッカーのうち1種目。中3新体力テスト記録も評価。"}:null,tests:[{name:"学力検査",required:true,points:250,notes:"5教科各50点（思考力等を問う記述式問題を除く）"},{name:"個人面接",required:true,points:j?10:null,notes:j?"英語自己紹介のみ10点、他はABC":"ABC評価"},...(t?[{name:"実技検査",required:true,points:400,notes:"専攻種目と中3新体力テスト記録"}]:[])],scoring:[...scoring,{item:"合計",points:c.total}],selectionMethod:summary,summary,notes:["特色面接・体育科実技は2027年2月17日。","Web出願登録は1月18日～1月28日正午。書類は2月2日14時必着。"]});
+  Object.assign(g,{recordRatio:5,examRatio:5,officialRatio:"5:5",ratioType:"standard_5_5",sameAsPrefecturalStandard:true,recordEmphasis:false,examEmphasis:false,interview:{required:true,format:null,points:null,treatment:"同一学科の特色受検者は一般面接免除。"},practicalTest:t?{required:true,details:"体育科は第2志望も含め実技検査と種目調査書が必要。"}:null,schoolIndependentTest:false,selectionMethod:"調査書：学力検査等＝5：5。5教科各60点。",summary:"調査書：学力検査等＝5：5。",notes:["同じ学科を特色で受検した場合は一般面接免除。"]});
+  const message="令和9年度の学校募集要項・特色配点・実績ランク・質疑応答を確認。ランクごとの具体的点数は非公表。";
+  Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:uniq([method,rank,main,qa,...(r.sourceIds||[])]),achievementRankIds:[rid],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message},fieldStatus:{...r.fieldStatus,specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+summary,general:g.summary,special:summary,achievements:"令和9年度実績ランク表を収録。",tests:t?"面接・実技":j?"面接（英語自己紹介あり）":"面接"},preparationGuide:{year,checked:day,points:[summary,"評定は3年間の主要5教科＋実技4教科×1.25で150点満点。"+(f?"普通科はさらに2倍。":""),...req,...evidence,...(t?["実技400点。専攻種目1つの検査と中3の新体力テスト記録。"]:[]),"一般選抜は5:5、同一学科の特色受検者は一般面接免除。"],sourceId:method,pdfPages:[f?1:j?2:3],additionalSourceIds:[rank,main,qa],status:"checked"}});
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNahanishi={date:day,programs:3};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
