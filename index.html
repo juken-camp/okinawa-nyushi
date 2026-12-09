@@ -3561,7 +3561,7 @@ function schoolDetailAuditHtml(s,r){
 function currentAdmissionsHtml(s){
   const n=R9_PREF[s.id], r=ADMISSION_DETAILS[s.id];
   if(!n)return "";
-  return `<div class="official-detail"><div class="od-head"><span class="od-title">令和9年度・県公表の入試情報</span><span class="od-badge">2026.09.29確認</span></div><div class="od-body"><p><b>${esc(s.name)}高校 ${esc(s.dept)}</b></p><div class="od-grid"><div class="od-stat"><span>募集定員</span><b>${n.capacity}人</b></div><div class="od-stat"><span>特色選抜（特別枠含む）</span><b>${n.percent}%以内</b></div><div class="od-stat"><span>特別枠</span><b>${esc(n.frame)}</b></div><div class="od-stat"><span>調査書：学力検査等</span><b>${esc(n.ratio)}</b></div></div><p class="note">特色の人数・配点・出願要件は学校の最新要項で確認してください。併設型中高一貫校では内部進学者がいるため、掲載定員と高校からの外部募集人数は異なります。</p><div class="od-links"><a href="${esc(n.source)}" target="_blank" rel="noopener"><b>令和9年度・県公式の募集枠／比重一覧</b></a><a href="${esc(r?.r9Audit?.sourceUrl||n.admissionsUrl||r.schoolOfficialSiteUrl)}" target="_blank" rel="noopener"><b>${esc(s.name)}高校公式・入試情報の確認先</b></a></div>${schoolDetailAuditHtml(s,r)}<p class="note">令和9年度の学校別募集要項の掲載期限は2026年10月末です。</p></div></div>`;
+  return `<div class="official-detail"><div class="od-head"><span class="od-title">令和9年度・県公表の入試情報</span><span class="od-badge">2026.09.29確認</span></div><div class="od-body"><p><b>${esc(s.name)}高校 ${esc(s.dept)}</b></p><div class="od-grid"><div class="od-stat"><span>${r?.basic?.externalRecruitmentCapacity!=null?"入学定員":"募集定員"}</span><b>${n.capacity}人</b>${r?.basic?.externalRecruitmentCapacity!=null?`<small>外部募集 ${r.basic.externalRecruitmentCapacity}人予定</small>`:""}</div><div class="od-stat"><span>特色選抜（特別枠含む）</span><b>${r?.basic?.externalRecruitmentCapacity!=null?"外部募集の40%程度＋特別枠5%以内":`${n.percent}%以内`}</b></div><div class="od-stat"><span>特別枠</span><b>${esc(n.frame)}</b></div><div class="od-stat"><span>調査書：学力検査等</span><b>${esc(n.ratio)}</b></div></div><p class="note">特色の人数・配点・出願要件は学校の最新要項で確認してください。併設型中高一貫校では内部進学者がいるため、掲載定員と高校からの外部募集人数は異なります。</p><div class="od-links"><a href="${esc(n.source)}" target="_blank" rel="noopener"><b>令和9年度・県公式の募集枠／比重一覧</b></a><a href="${esc(r?.r9Audit?.sourceUrl||n.admissionsUrl||r.schoolOfficialSiteUrl)}" target="_blank" rel="noopener"><b>${esc(s.name)}高校公式・入試情報の確認先</b></a></div>${schoolDetailAuditHtml(s,r)}<p class="note">令和9年度の学校別募集要項の掲載期限は2026年10月末です。</p></div></div>`;
 }
 
 function preparationGuideHtml(s){
@@ -3685,7 +3685,7 @@ function schoolProfile(s, d){
   h += `<p><b>${esc(s.name)}高校 ${esc(s.dept)}</b>（${esc(gkOf(s))}）`;
   const n=R9_PREF[s.id];
   if(n){
-    h+=`　<b>令和9年度</b>の募集定員 <b class="mono">${n.capacity}</b>人。特色選抜は特別枠を含め<b>${n.percent}%以内</b>。一般選抜の比重（調査書：学力検査等）は<b>${esc(n.ratio)}</b>です。`;
+    h+=`　<b>令和9年度</b>の${r?.basic?.externalRecruitmentCapacity!=null?"入学定員":"募集定員"} <b class="mono">${n.capacity}</b>人。${r?.basic?.externalRecruitmentCapacity!=null?`外部募集 <b>${r.basic.externalRecruitmentCapacity}</b>人予定。特色は外部募集の40%程度（±5%）＋特別枠5%以内。`:`特色選抜は特別枠を含め<b>${n.percent}%以内</b>。`}一般選抜の比重（調査書：学力検査等）は<b>${esc(n.ratio)}</b>です。`;
   }
   const sibs = SCHOOLS.filter(x => x.name === s.name && x.id !== s.id);
   if (sibs.length){
