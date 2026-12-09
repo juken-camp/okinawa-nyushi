@@ -1370,7 +1370,7 @@ body.has-minatogawa-banner{padding-bottom:calc(var(--minatogawa-banner-space) + 
     <aside class="update-mini" aria-label="更新情報">
       <div class="update-mini-head"><span class="update-badge">NEW</span><b>更新情報</b><small>便利な機能を、随時アップデートしています。</small></div>
       <ul tabindex="0" aria-label="更新履歴。上下にスクロールできます">
-        <li><time datetime="2026-12-09">2026.12.09</time><a href="#schools">令和9年度の特色選抜3校の詳細・実績ランクと学校公式入試資料へのリンクを追補しました。全校の詳細は引き続き各資料の参照年度をご確認ください</a></li>
+        <li><time datetime="2026-12-09">2026.12.09</time><a href="#schools">令和9年度の浦添・浦添商業・浦添工業などの特色選抜詳細・実績ランクを更新しました。各欄の参照年度をご確認ください</a></li>
         <li><time datetime="2026-10-12">2026.10.12</time><a href="#schools">53校・149学科／課程の特色選抜ガイドを追加。配点・出願条件・検査内容・提出書類をまとめ、詳細欄との重複を整理しました</a></li>
         <li><time datetime="2026-09-29">2026.09.29</time><a href="#schedule">令和9年度の正式日程・全59校の募集枠、私立3校の入試情報、2026年平均点・学費支援を更新しました</a></li>
         <li><time datetime="2026-07-23">2026.07.23</time><a href="#schools">2026年度（令和8年度）の追跡調査データ145件を反映しました</a></li>
@@ -3204,6 +3204,86 @@ function hijuTxt(j){
  }
  if(D._meta){const v=Object.values(D).filter(x=>x.schoolName);D._meta.practicalGuideCurrentPrograms=v.filter(x=>x.preparationGuide?.year===year&&x.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=v.filter(x=>x.preparationGuide?.year==="令和8年度"&&x.preparationGuide.status==="checked").length;D._meta.decemberFollowup={date:day,updatedSchool:"浦添工業",updatedPrograms:5,recheckedPrograms:2,correctionSchool:"豊見城南",scope:"全校本文照合は未完了"};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+/* 2026-12-09 浦添・浦添商業公式資料の追加照合 */
+(function applyR9Local(D,R,S){
+ const year="令和9年度",day="2026-12-09",uniq=a=>[...new Set(a)],score=(item,points,notes="")=>({item,points,notes});
+ function source(id,school,page,url,title,pages,kind){if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:school,department:"",title,target_year:year,source_type:kind,official_page_url:page,direct_file_url:url,file_format:url?"PDF":"HTML",pdf_viewer_page:pages,heading:kind,summary:"学校公式の令和9年度資料",last_checked:day,link_status:"confirmed"});return id}
+ function rank(id,school,ids,sid,rows,notes){if(!R.some(x=>x.achievementId===id))R.push({achievementId:id,schoolName:school,recordIds:ids,referenceYear:year,status:"confirmed",sourceIds:[sid],rows,notes})}
+ function makeRows(groups,labels){return groups.flatMap(([category,activityName,criteria])=>criteria.map((c,i)=>({category,activityName,rank:labels[i],criteria:c,points:null})))}
+ function confirm(r,ids,rankId,points,pages,message){
+  r.sourceIds=uniq([...ids,...(r.sourceIds||[])]);r.achievementRankIds=[rankId];r.specialSelection.referenceYear=year;r.specialSelection.scoringPublicationStatus="confirmed";
+  r.referenceYear=year;r.status="current_confirmed";r.r9PublicationStatus="school_detail_confirmed";r.dataCompleteness="school_detail_confirmed";r.r9Audit={...r.r9Audit,checked:day,targetYear:year,status:"school_detail_confirmed",sourceUrl:r.schoolAdmissionPageUrl,message};r.reviewRequired=false;r.reviewReasons=[];
+  r.fieldStatus={...r.fieldStatus,basic:"confirmed_prefecture",generalSelection:"confirmed",specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"};
+  r.userSummary={...r.userSummary,headline:year+"。"+points[0],special:r.specialSelection.summary,achievements:"令和9年度の公式実績ランク表を収録。"};
+  r.preparationGuide={year,checked:day,points,sourceId:ids[0],pdfPages:pages,additionalSourceIds:ids.slice(1),status:"checked"};
+ }
+ const page="https://www.urasoe-h.open.ed.jp/2026/10/post-82.html",pdf="https://www.urasoe-h.open.ed.jp/ea49db72141ffbfab256c44f7438b9db9e9dea9b.pdf";
+ const mid=source("urasoe-r9-dec-main","浦添",page,pdf,"令和9年度募集要項","3, 7, 9, 10, 18","募集要項・選抜方法"),rid=source("urasoe-r9-dec-rank","浦添",page,pdf,"令和9年度活動分野ランク表","19","特色選抜実績ランク表"),aid="urasoe-r9-dec-ranks";
+ rank(aid,"浦添",["urasoe-f"],rid,makeRows([
+ ["生徒会活動","",["生徒会長","生徒会副会長"]],
+ ["スポーツ","活動歴",["県選抜選手","各地区選抜","市町村選抜"]],
+ ["スポーツ","団体競技",["県準優勝以上（九州・全国出場を含む）","県ベスト4","県ベスト8または地区準優勝以上"]],
+ ["スポーツ","個人競技",["県ベスト4以上（九州・全国出場を含む）","県ベスト8以上","地区ベスト4以上"]],
+ ["文化活動","",["県代表の一員・県代表または最優秀賞","地区代表の一員・地区代表級または優秀賞","市町村代表級"]],
+ ["社会活動","",["継続的な組織リーダー・全国的活動","地域の継続活動・全県的活動または菊スカウト"]],
+ ["ボランティア","",["継続的な組織リーダー・全国的活動","地域・学校で継続し県レベルの表彰"]],
+ ["資格","英検",["2級以上","準2級プラス・準2級"]],
+ ["資格","漢検",["準1級以上","2級"]],
+ ["資格","数検",["2級以上","準2級・計算技術検定2級・数理技能検定2級"]]
+ ],["Ⅰ","Ⅱ","Ⅲ"]),["評価対象は最も顕著な実績1件。ランクに該当せず証明もできない場合は出願できない（証明なし又はランク外のいずれも不可）。ランクごとの具体的得点は非公表。","英検・漢検・数検に限り小学校時の取得も調査書1年次の総合所見に記載があれば認められる。"]);
+ const r=D["urasoe-f"];if(!r||r.schoolName!=="浦添")throw Error("urasoe missing");const p=r.specialSelection;r.schoolAdmissionPageUrl=page;
+ r.basic.attendanceArea="浦添市・那覇市・西原町及び県規則別表第2の地域";r.basic.outsideAreaNotes="区域外は定員の10%以内。入学日までの保護者の転居が確実な場合は所定の手続による。";
+ p.eligibility=["県内の中学校等を卒業見込み","求める生徒像を理解し出願要件を満たす"];
+ p.applicationRequirements=["中学3年間の全教科評定合計81以上・評定1なし（特別枠も同じ）","指定6分野からランク表に該当する活動実績を1件申請し証明資料を提出"];
+ p.activityFields=["生徒会活動","スポーツ活動（校外含む）","文化活動・大会・コンクール","社会活動","ボランティア","英検・漢検・数検"];
+ p.evaluationItems=["学力検査","教科評定","活動実績","面接"];
+ p.evidenceDocuments=["浦添特色選抜第1号様式①②（本人自筆、2枚以内）","賞状・認定証、主催・共催が分かる資料、団体の登録メンバー証明","特別枠は浦添特別枠第2号様式も提出"];p.schoolApplicationForm="浦添特色選抜第1号様式①②、特別枠第2号様式";
+ p.interview={required:true,format:"個人面接",duration:"約5分",points:null,details:"志望理由等。A・B・Cの3段階評価。"};
+ p.practicalTest={required:"特別枠志願者のみ",points:null,details:"男女空手道、男女ハンドボール、男子サッカー、野球、生徒会活動。実技結果も含め総合判断。"};
+ p.scoring=[score("学力検査",100,"250点満点を100点に換算"),score("教科評定",100,"実技4教科を1.5倍した165点満点を100点に換算"),score("活動実績",150,"最上位1件"),score("得点合計",350),score("面接",null,"A・B・Cの別評価")];
+ p.notes=["英検・漢検・数検の小学校時の実績は調査書1年次の総合所見への記載が必要。","ランク表に該当しない実績、証明できない実績は出願不可。","特別枠は指定分野の実技を追加。"];p.summary=p.selectionMethod="350点＝学力100＋評定100＋活動実績150。面接はA・B・Cの別評価。";
+ r.generalSelection.interview={...r.generalSelection.interview,required:true,treatment:"一般選抜の面接は3月4日。浦添高校の特色選抜で面接済みの者は再面接なし。"};r.generalSelection.schoolIndependentTest=false;r.generalSelection.notes=["一般は5:5、5教科各60点、傾斜なし。","本校特色選抜で面接済みの者は一般選抜の面接免除。"];r.generalSelection.selectionMethod="調査書と学力検査等5:5、教科ごとの配点変更なし。面接は本校特色選抜で実施済みの者を除く。";
+ confirm(r,[mid,rid],aid,[p.summary,"評定合計81以上、評定1なし。6分野から実績1件を申請し、証明資料を2枚以内で提出。","英検・漢検・数検は条件付きで小学校時の取得も可。ランク表に該当しない実績では出願不可。","特別枠：男女空手・男女ハンドボール・男子サッカー・野球・生徒会。実技を追加。","一般選抜5:5。特色選抜で本校の面接を受けた場合は再面接なし。"],[3,7,9,10,18,19],"令和9年度の特色選抜・実績ランク表・一般選抜を学校公式要項で確認。");
+ const cp="https://www.urasoe-ch.open.ed.jp/post.html",cm=source("urasho-r9-dec-method","浦添商業",cp,"https://www.urasoe-ch.open.ed.jp/d84577c409d99ac82052e32464831ea86707a3d9.pdf","令和9年度特色選抜要項・特別枠要項","1-2","特色選抜の配点・検査方法"),cr=source("urasho-r9-dec-rank","浦添商業",cp,"https://www.urasoe-ch.open.ed.jp/c6eab27f0850e7cd7ba04a8d1141d25d2b5d1819.pdf","令和9年度特色選抜入試ランク基準","1","特色選抜実績ランク表"),ct=source("urasho-r9-dec-practical","浦添商業",cp,"https://www.urasoe-ch.open.ed.jp/db72bf3d13fb696db1cbf160437abc9e2fc98aaf.pdf","令和9年度特別枠実技検査","1","特別枠実技検査"),cg=source("urasho-r9-dec-main","浦添商業",cp,"https://www.urasoe-ch.open.ed.jp/4241da870b8c74dfc463dcf93162d5343f355420.pdf","令和9年度入学者募集要項","1, 5-6","募集要項・一般選抜"),ca="urasho-r9-dec-ranks";
+ const cfg=[["urasho-kigyo",160,48,8],["urasho-it",40,12,2],["urasho-kanko",80,24,4]];
+ rank(ca,"浦添商業",cfg.map(x=>x[0]),cr,makeRows([
+ ["体育活動","団体・個人",["県ベスト8以上","地区ベスト8以上","地区大会出場（市町村主催除く）"]],
+ ["文化活動","珠算",["県優勝・準優勝または全国・九州出場","県入賞","県出場"]],
+ ["文化活動","科学",["県最優秀・優秀・金賞","県優良・銀賞","地区入賞以上"]],
+ ["文化活動","社会新聞コンクール",["県優秀・金賞","県優良・銀賞","県銅賞"]],
+ ["文化活動","図画・書道",["県優秀・金賞","県優良・銀賞","地区入賞以上"]],
+ ["文化活動","意見発表・英語スピーチ",["県3位以上","県出場","地区入賞以上"]],
+ ["文化活動","作文",["県最優秀・優秀","県優良または地区最優秀","地区入賞以上"]],
+ ["文化活動","郷土芸能",["新聞社主催新人賞以上","その他主催のコンクール等で受賞","コンクール出場"]],
+ ["文化活動","ダンス",["全国・九州出場","県入賞以上","県出場"]],
+ ["社会活動・ボランティア","",["市町村表彰（善行賞）","校外表彰・外部活動2年以上・外部活動体リーダー","外部活動1年以上2年未満・校内活動2年以上・校内活動体リーダー"]],
+ ["資格","珠算・暗算",["3段以上","2段～1級","2級"]],
+ ["資格","英検・漢検・数検・PC関連",["準2級以上","3級","4級"]]
+ ],["A","B","C"]),["最上位1種目のみ加点。部活動外の実績も対象。一次・二次の一方のみの検定合格は対象外。ランク別得点は公開されていない。"]);
+ for(const [id,cap,normal,special] of cfg){
+  const x=D[id];if(!x||x.schoolName!=="浦添商業"||x.basic.capacity!==cap)throw Error("urasho unexpected "+id);const q=x.specialSelection;
+  x.schoolAdmissionPageUrl=cp;x.basic.attendanceArea="県全域";x.basic.specialQuotaNumber=normal+special;x.basic.specialQuotaPercent=35;x.basic.specialQuotaPercentDecimal=.35;x.basic.specialQuotaOfficialText="35%以内（通常枠30%程度＋特別枠5%以内）";x.basic.specialQuotaNumberType="maximum_based_on_percentage";x.basic.generalQuotaNumberIfMaxSpecial=cap-normal-special;x.basic.generalQuotaFormula="定員から特色選抜（特別枠含む）の合格者数を差し引く";x.basic.specialFrame={...x.basic.specialFrame,available:true,officialSymbol:"◎",applicationCheckRequired:true,officialText:"◎あり（チェック必要）"};
+  q.quotaNumber=normal+special;q.quotaPercent=35;q.quotaOfficialText=x.basic.specialQuotaOfficialText;q.specialFrame={...x.basic.specialFrame};
+  q.eligibility=["中学校等卒業見込み・求める生徒像と出願要件を満たす"];
+  q.applicationRequirements=["通常枠：中3の評定に1なし、3年間の全27評定の平均3.0以上（小数第2位四捨五入）","特別枠：中3の評定に1なし、同平均2.7以上"];
+  q.desiredStudentProfile=["基礎学力と生活習慣・規範意識が身につき、経験を自分の考えとして表現できる","協働活動を好み、商業の学習や活動に意欲がある",...(id==="urasho-kanko"?["語学学習への意欲と異文化への関心"]:[])];
+  q.activityFields=["体育活動","文化活動","社会活動","ボランティア","資格取得"];q.evaluationItems=["学力検査","教科評定","活動実績","面接","特別枠のみ実技"];
+  q.activityEvidenceRequired=true;q.evidenceDocuments=["活動報告書・実績を証明する資料（最上位1件）","団体競技は選手登録証明も提出"];
+  q.interview={required:true,format:"個人面接",points:15,duration:"約10分",details:"委員2名。志望理由、進路、高校生活、中学校の活動等。"};
+  q.practicalTest={required:"特別枠志願者のみ",points:100,details:"珠算・野球・女子ソフトボール・ボウリング。2027年2月18日の面接後。"};
+  q.scoring=[score("学力検査",250),score("教科評定",165,"実技4教科1.5倍"),score("活動実績",120,"最上位1件"),score("面接",15),score("通常枠合計",550)];
+  q.tests=[{name:"学力検査",required:true,points:250,notes:"5教科各50点"},{name:"個人面接",required:true,points:15,notes:"約10分"},{name:"特別枠実技",required:"特別枠のみ",points:100,notes:"通常枠550点に加算"}];
+  q.summary=q.selectionMethod="通常枠550点＝学力250＋評定165＋実績120＋面接15。特別枠は実技100点を加え650点。";
+  q.notes=[`通常枠${normal}人程度・特別枠${special}人以内（合計${normal+special}人、35%以内）。特別枠はWeb出願のチェックが必要。`,"通常枠は評定平均3.0以上、特別枠は2.7以上。いずれも中3に評定1なし。","特別枠対象は珠算・野球・女子ソフトボール・ボウリング。"];
+  x.generalSelection.notes=["比重5:5、学力検査は傾斜配点なし。特色選抜で面接済みでも一般選抜で再面接。"];x.generalSelection.selectionMethod="調査書と学力検査等5:5、教科得点の比重は同じ。一般選抜志願者全員に面接（特色選抜受検者も再度実施）。";x.generalSelection.interview={...x.generalSelection.interview,required:true,treatment:"一般選抜の全志願者に実施。特色選抜で面接済みでも再面接。"};
+  confirm(x,[cm,cr,ct,cg],ca,[q.summary,...q.notes,"一般は5:5。特色選抜で面接済みでも一般選抜で再度面接。"],[1,2],"令和9年度の通常・特別枠の配点、募集枠、実績ランク、一般選抜を学校公式資料で確認。");
+ }
+ const y=D["yomitan-f"];if(!y||y.schoolName!=="読谷")throw Error("yomitan missing");const yp="https://yomitan-h-hs.note.jp/magazines",ys=source("yomitan-r9-nov-revision","読谷",yp,"","11月13日付募集要項更新・実績点数化一覧表","","学校公式更新告知");
+ const msg="学校公式の11月13日付告知で募集要項2ページの特色選抜募集定員の訂正を確認。県公表の25%（80人以内）は維持し、学校要項の訂正箇所と令和9年度実績点数化表の本文は未照合。学校公式資料を優先。";
+ y.sourceIds=uniq([ys,...(y.sourceIds||[])]);y.r9Audit={...y.r9Audit,checked:day,targetYear:year,status:"published_detail_review_pending",sourceUrl:yp,message:msg};y.reviewReasons=[msg];y.reviewRequired=true;y.r9PublicationStatus="published_detail_review_pending";if(y.preparationGuide)y.preparationGuide.additionalSourceIds=uniq([...(y.preparationGuide.additionalSourceIds||[]),ys]);
+ if(D._meta){const v=Object.values(D).filter(x=>x.schoolName);D._meta.practicalGuideCurrentPrograms=v.filter(x=>x.preparationGuide?.year===year&&x.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=v.filter(x=>x.preparationGuide?.year==="令和8年度"&&x.preparationGuide.status==="checked").length;D._meta.decemberLocalUpdate={date:day,confirmedPrograms:4,pendingSchool:"読谷"}}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
