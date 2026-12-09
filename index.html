@@ -3283,6 +3283,61 @@ function hijuTxt(j){
  y.sourceIds=uniq([ys,...(y.sourceIds||[])]);y.r9Audit={...y.r9Audit,checked:day,targetYear:year,status:"published_detail_review_pending",sourceUrl:yp,message:msg};y.reviewReasons=[msg];y.reviewRequired=true;y.r9PublicationStatus="published_detail_review_pending";if(y.preparationGuide)y.preparationGuide.additionalSourceIds=uniq([...(y.preparationGuide.additionalSourceIds||[]),ys]);
  if(D._meta){const v=Object.values(D).filter(x=>x.schoolName);D._meta.practicalGuideCurrentPrograms=v.filter(x=>x.preparationGuide?.year===year&&x.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=v.filter(x=>x.preparationGuide?.year==="令和8年度"&&x.preparationGuide.status==="checked").length;D._meta.decemberLocalUpdate={date:day,confirmedPrograms:4,pendingSchool:"読谷"}}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+/* 2026-12-09 小禄・球陽公式資料の追加照合 */
+(function applyR9Schools(D,R,S){
+ const year="令和9年度",day="2026-12-09",uniq=a=>[...new Set(a)];
+ const src=(id,name,page,url,title,kind,pages)=>{if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:name,department:"",title,target_year:year,source_type:kind,official_page_url:page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:pages,heading:kind,summary:"学校公式の令和9年度資料",last_checked:day,link_status:"confirmed"});return id};
+ const rows=(groups)=>groups.flatMap(([category,activityName,values])=>values.flatMap((criteria,i)=>criteria?[{category,activityName,rank:"ABCD"[i],criteria,points:null}]:[]));
+ const addRank=(id,name,ids,sid,groups,notes)=>{if(!R.some(x=>x.achievementId===id))R.push({achievementId:id,schoolName:name,recordIds:ids,referenceYear:year,status:"confirmed",sourceIds:[sid],rows:rows(groups),notes});};
+ function finish(r,ids,rank,points,message){
+  r.sourceIds=uniq([...ids,...(r.sourceIds||[])]);r.achievementRankIds=[rank];r.referenceYear=year;r.status="current_confirmed";r.r9PublicationStatus="school_detail_partial";r.dataCompleteness="school_detail_partial";r.reviewRequired=true;r.reviewReasons=[message];r.r9Audit={...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:r.schoolAdmissionPageUrl,message};
+  r.specialSelection.referenceYear=year;r.specialSelection.scoringPublicationStatus="confirmed";r.fieldStatus={...r.fieldStatus,specialEligibility:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"};
+  r.userSummary={...r.userSummary,headline:year+"。"+points[0],special:r.specialSelection.summary,achievements:year+"公式実績ランク表を収録。"};
+  r.preparationGuide={year,checked:day,points,sourceId:ids[0],pdfPages:[1],additionalSourceIds:ids.slice(1),status:"checked"};
+ }
+ const kp="https://www.kyuyo-h.open.ed.jp/HighSchoolEntranceExam/post-6.html",km=src("kyuyo-r9-dec-method","球陽",kp,"https://www.kyuyo-h.open.ed.jp/cd0f04d776baacbb99960408649a10b2c78678ae.pdf","令和9年度特色選抜合否判定基準","特色選抜合否基準","1"),kr=src("kyuyo-r9-dec-rank","球陽",kp,"https://www.kyuyo-h.open.ed.jp/e93b0807af5b716d554c1e915e2158f8ec9981cc.pdf","令和9年度実績ランク表","特色選抜実績ランク表","1"),kg=src("kyuyo-r9-dec-general","球陽",kp,"https://www.kyuyo-h.open.ed.jp/e22949a4ef9239f7b95b7729ec0b0e304fe4253b.pdf","令和9年度一般選抜合否判定基準","一般選抜合否基準","1"),kb=src("kyuyo-r9-dec-main","球陽",kp,"https://www.kyuyo-h.open.ed.jp/3af6ad05279d1cefc3ed89fabe02aa1b4ab21638.pdf","令和9年度入学者選抜募集要項","募集要項","3,5"),ka="kyuyo-r9-dec-ranks";
+ addRank(ka,"球陽",["kyuyo-bunri"],kr,[
+ ["スポーツ","",["全国・九州大会で上位入賞","全国・九州大会出場、県ベスト4、県選抜","県ベスト8以上、地区選抜","地区ベスト4以上"]],
+ ["文化活動","",["全国・九州大会で上位入賞","県代表で全国・九州出場、県吹奏楽金賞、全琉図画・作文・書道最優秀賞、県コンクール最優秀賞","県ベスト4以上、県吹奏楽銀賞、全琉図画・作文・書道優秀賞、県コンクール優秀賞、琉球古典芸能新人賞","地区ベスト4以上、全琉図画・作文・書道優良賞、県コンクール優良賞"]],
+ ["社会活動","",[null,"全国・九州表彰","県表彰","市町村表彰、生徒会長・副会長"]],
+ ["ボランティア","継続活動",[null,"全国・九州表彰","県表彰","市町村表彰"]],
+ ["資格","英検・漢検・数検",["準1級以上","2級","準2級・準2級プラス","3級"]]
+ ],["実績20点満点。ランクごとの得点は非公表。","スポーツは登録メンバー証明が必要。大会主催・規模等も評価。表外実績は協議。"]);
+ const k=D["kyuyo-bunri"];if(!k||k.schoolName!=="球陽")throw Error("kyuyo");k.schoolAdmissionPageUrl=kp;
+ k.basic.attendanceArea="県全域";k.basic.externalRecruitmentCapacity=200;k.basic.externalRecruitmentNotes="入学定員280人、併設中学校からの進学予定者を除いた外部募集200人（変動あり）。特色は外部募集の40%程度（±5%）と5%以内の特別枠。";
+ k.basic.specialQuotaNumber=null;k.basic.specialQuotaNumberType="school_defined_variable";k.basic.generalQuotaNumberIfMaxSpecial=null;k.basic.generalQuotaFormula="外部募集定員（200人予定）から特色選抜合格者数を差し引く";k.basic.specialQuotaOfficialText="外部募集の40%程度（±5%）＋特別枠5%以内";
+ const p=k.specialSelection;p.quotaNumber=null;p.quotaOfficialText=k.basic.specialQuotaOfficialText;p.applicationRequirements=["3年間の評定合計115以上（平均4.3以上、実技補正なし、帰国子女等は例外）","諸活動の実績1件を証明できること（証明できない場合は出願不可）","探究活動への意欲を表現できること"];
+ p.evidenceDocuments=["諸活動1件の証明（A4最大4枚、縮小して1枚にまとめない）","主催・共催が分かる資料、団体は登録メンバー証明（英・漢・数検は証明書のみで可）","球陽特色選抜様式1：実績と探究活動エントリーシート"];
+ p.notes=["各学年の欠席10日以上は審議対象であり出願禁止ではない。",k.basic.externalRecruitmentNotes];k.generalSelection.notes=["評定1がある場合、いずれかの学年で欠席10日以上の場合等は審議対象。","A圏は募集人員の約80%、B圏は約110%までのA圏外。"];k.generalSelection.selectionMethod="調査書と学力検査4:6、面接結果を含め総合判断。";
+ finish(k,[km,kr,kg,kb],ka,["465点＝学力300＋評定135＋実績20＋探究活動・面接10。",k.basic.externalRecruitmentNotes,"評定合計115以上、実績1件の証明と探究活動エントリーシートが必要。","一般4:6。評定1や各学年の欠席10日以上は審議対象。"],"特色・一般の合否基準と募集要項・ランク表を照合。外部募集人数は内部進学者数で変動するため確定人数は要確認。");
+ const op="https://www.oroku-h.open.ed.jp/2026/10/9-1.html",om=src("oroku-r9-dec-method","小禄",op,"https://www.oroku-h.open.ed.jp/03_tokusyoku_syousaiban081028.pdf","令和9年度特色選抜詳細版","特色選抜の配点・条件","1"),orr=src("oroku-r9-dec-rank","小禄",op,"https://www.oroku-h.open.ed.jp/02_tokusyoku_gouhikijyun081028.pdf","令和9年度特色選抜合否判定基準・実績ランク表","特色選抜実績ランク表","1"),ob=src("oroku-r9-dec-main","小禄",op,"https://www.oroku-h.open.ed.jp/01_bosyuu_youkou081028.pdf","令和9年度募集要項（10月28日更新）","募集要項","3-5"),oa="oroku-r9-dec-ranks",oi=["oroku-f","oroku-biz","oroku-gei"];
+ addRank(oa,"小禄",oi,orr,[
+ ["文化","音楽",["最高賞・全琉音楽祭出場・県代表","次席相当・県金賞","県銀賞・吹奏楽B審査員特別賞","県銅賞・吹奏楽B奨励賞"]],
+ ["文化","美術",["最高賞・全国優秀賞・県最優秀賞・特選","次席相当・全国入賞・県優秀賞","全国入選・県優良賞","県入選・佳作"]],
+ ["文化","書道",["最高賞・全国特別賞・県最優秀賞・特選","次席相当・全国特選以上・県金賞・優秀賞","全国入選・県銀賞・優良賞","県銅賞・佳作"]],
+ ["文化","文芸・意見発表",["最高賞・県最優秀賞","県優秀賞","県優良賞","地区優良賞以上"]],
+ ["文化","琉舞等",[null,null,"新人賞以上"]],
+ ["特別活動","生徒会",[null,null,"会長・副会長","役員執行部"]],
+ ["スポーツ","",["県代表・県ベスト4以上・県選抜・県最優秀選手以上","県ベスト8・地区2位以上・県選抜候補・県優秀選手","地区ベスト4・地区選抜・地区最優秀選手","地区ベスト8・地区選抜候補・地区優秀選手"]],
+ ["社会・ボランティア","",[null,"全国規模の表彰","県規模の表彰","地区規模の表彰"]],
+ ["資格","英検・漢検・数検・書写検定",["2級以上","準2級","3級"]],
+ ["資格","PC関連",[null,"1級相当以上","3級相当以上"]],
+ ["資格","文書デザイン",[null,"1級以上","2級","3級"]],
+ ["資格","書道段位",[null,null,"8段以上"]],
+ ["資格","珠算・暗算",[null,"5段以上","3段","1級"]],
+ ["資格","武道",[null,"初段以上","1級","2級"]]
+ ],["部活動・資格等85点満点。ランク別得点は公開なし。","表外実績は協議。校外クラブ可。学年別・強化大会は県大会のみ対象。"]);
+ for(const id of oi){const r=D[id];if(!r||r.schoolName!=="小禄")throw Error(id);const q=r.specialSelection,art=id==="oroku-gei",sports="男女バスケットボール、女子バレーボール、男子野球、男女剣道、男女空手、男子バドミントン"+(art?"、吹奏楽・合唱・美術・書道":"");
+ r.schoolAdmissionPageUrl=op;r.basic.attendanceArea=art?"県全域":"西原町・浦添市・那覇市・豊見城市及び規則別表第2の地域";r.basic.outsideAreaNotes=art?null:"区域外は定員の10%以内。入学日までの転居が確実な場合は所定の手続。";
+ q.applicationRequirements=["通常枠：全教科の評定平均3.2以上","特別枠：全教科の評定平均2.8以上","評定平均は27評定の合計÷27（小数第2位四捨五入）",...(art?["音楽専攻は音楽、美術専攻は美術の評定平均4.0以上（通常・特別枠とも）"]:[]),"中学校での活動実績を自ら説明できること"];
+ q.activityEvidenceRequired=false;q.evidenceDocuments=["小禄特色選抜第2号様式・最上位実績1件（2026年12月28日まで）。証明資料なしの場合も様式の「なし」にチェックして実績名等を記入","主催者や団体登録を示す資料（該当時）","特別枠は小禄特別枠第1号様式"];q.schoolApplicationForm="小禄特色選抜第2号様式・特別枠第1号様式";
+ q.practicalTest={required:"特別枠志願者のみ",name:"種目別実技審査",points:300,details:sports+(art?"。芸術4種目は事前課題あり。":"。")};q.interview={required:true,format:"個人面接",duration:"約5分",points:null,details:"A・B・Cの3段階評価。"};
+ q.notes=["特色通常枠20%＋特別枠5%（合計25%以内）。","特色選抜のみの出願は不可。","実技審査は特別枠のみ。"];r.generalSelection.schoolIndependentTest=false;r.generalSelection.notes=["5教科各60点、独自問題なし。比重5:5。"];
+ finish(r,[om,orr,ob],oa,["通常500点、特別枠800点（実技300点を追加）。面接は3段階評価。","通常評定平均3.2以上、特別枠2.8以上。"+(art?"音楽・美術専攻は該当教科平均4.0以上。":""),"実績1件。証明資料がなくても様式に「なし」と実績名を記載する。","実技は特別枠のみ。対象："+sports+"。","一般選抜5:5、独自問題なし。"],"令和9年度の特色選抜配点・出願要件・実績ランク・一般比重を照合。その他の個別手続は公式募集要項を確認。");
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberOrokuKyuyo={date:day,programs:4};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
 
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
