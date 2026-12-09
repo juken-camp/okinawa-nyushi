@@ -3418,6 +3418,57 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNahanishi={date:day,programs:3};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 首里東・陽明 令和9年度公式資料照合 */
+(function applyDec10ShuriYomei(D,R,S){
+ const year="令和9年度",day="2026-12-10";
+ const configs=[
+ {key:"shurihigashi-f",name:"首里東",page:"https://www.shurihigashi-h.open.ed.jp/2026/10/9.html",url:"https://www.shurihigashi-h.open.ed.jp/r9_boshuyoukou.pdf",pages:"2-4,10-12",rankPages:"11",area:"那覇市・浦添市・西原町・南風原町及び公式要項別表の地域",ratio:"4.5:5.5",total:500,rankNames:["S","A","B","C","D"],rankPoints:[80,60,40,20,0],groups:[
+ ["文化・芸術","",["九州大会入賞以上","県金賞・最優秀賞・優秀賞","県銀賞・優良賞、生徒会長","県銅賞・佳作・入選、部活動や校外クラブ等で3年間継続、生徒会副会長","S～C以外"]],
+ ["スポーツ","",["九州大会入賞以上","県大会団体ベスト4以上・個人ベスト8以上","県大会団体ベスト8以上、地区大会団体ベスト4以上・個人ベスト8以上","部活動や校外クラブ等で3年間継続","S～C以外"]],
+ ["社会・ボランティア","",["全国規模の個人表彰","県規模の個人表彰","市町村規模の個人表彰","3年間継続","S～C以外"]],
+ ["資格","英検・数検",[null,"準2級以上","3級","4級","S～C以外"]],
+ ["資格","漢検",[null,"準2級以上","3級",null,"4級以下等"]],
+ ["資格","硬筆・毛筆・書写検定",[null,"2級以上","3級","4級","S～C以外"]],
+ ["資格","珠算",[null,"初段以上","準初段～2級","3～4級","S～C以外"]],
+ ["資格","空手・剣道・弓道",[null,"初段以上","1級・2級","3～4級","S～C以外"]]
+ ],rankNotes:["最上位実績1件を80点満点で評価。資格のSランクは設定なし。","県大会を経た全国・九州大会が対象。団体競技は登録メンバー。文化・スポーツの大会は全県的団体主催。","空手は全日本空手道連盟主催、書写検定は日本書写検定協会主催。表外の活動・資格は判定会議で審議。"]},
+ {key:"yomei-sogo",name:"陽明",page:"https://www.yomei-h.open.ed.jp/post-15.html",url:"https://www.yomei-h.open.ed.jp/R9_nyushi_boshuyoko.pdf",rankUrl:"https://www.yomei-h.open.ed.jp/R9_nyushi_gohikijun.pdf",pages:"2-6",rankPages:"1",area:"県全域",ratio:"5:5",total:700,rankNames:["1","2","3","4"],rankPoints:[null,null,null,null],groups:[
+ ["特別活動","",["生徒会長","生徒会副会長","生徒会役員・学校代表・学年委員長/副委員長・学級長・部長","左記に該当しないもの"]],
+ ["スポーツ","",["九州・全国大会出場、県団体準優勝以上、県個人ベスト4以上、県選抜","県団体ベスト4以上、県個人ベスト8以上、地区選抜","県団体ベスト8以上、地区団体準優勝以上、地区個人ベスト4以上","左記に該当しないもの"]],
+ ["社会・ボランティア","",["県表彰","地区表彰","地域・市町村表彰","左記に該当しないもの"]],
+ ["文化活動","",["県金賞・最優秀賞・県代表相当","県銀賞・優秀賞・地区最優秀賞・地区代表相当","県銅賞・優良賞・地区優秀賞・学校代表相当","左記に該当しないもの"]],
+ ["文化活動","新聞社主催伝統芸能コンクール",["優秀賞","新人賞",null,"左記に該当しないもの"]],
+ ["資格","英検",["準2級以上",null,"3級","左記に該当しないもの"]],
+ ["資格","数検",["準2級以上・計算技能/数理技能2級以上","計算技能/数理技能準2級","3級","左記に該当しないもの"]],
+ ["資格","漢検",["2級以上","準2級","3級","左記に該当しないもの"]],
+ ["資格","珠算暗算",["5段以上","3～4段","準初段～2段","左記に該当しないもの"]],
+ ["資格","理科検定",["準2級以上",null,"3級","左記に該当しないもの"]],
+ ["資格","歴史能力検定",["3級以上",null,"準3級","左記に該当しないもの"]],
+ ["資格","文科省認定硬筆・毛筆書写検定",[null,"3級以上",null,"左記に該当しないもの"]],
+ ["資格","書道段位",[null,"8段以上",null,"左記に該当しないもの"]],
+ ["資格","武道",["初段以上","1～2級","3～4級","左記に該当しないもの"]]
+ ],rankNotes:["実績は最上位1件、100点満点。ランク別配点は確認資料に記載なし。","空手・三線・舞踊などの各流派の級・段位はランク外。表外実績は規模・主催等を考慮して判断。"]}
+ ];
+ for(const c of configs){
+ const r=D[c.key];if(!r||r.schoolName!==c.name)throw Error(c.key);const q=r.specialSelection,b=r.basic,g=r.generalSelection,y=c.key==="yomei-sogo",mid=c.key+"-r9-dec-main",sid=c.key+"-r9-dec-rank",rid=c.key+"-r9-dec-ranks";
+ const add=(id,title,url,kind,pages)=>{if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:c.name,department:r.department,title,target_year:year,source_type:kind,official_page_url:c.page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:pages,heading:kind,summary:"令和9年度学校公式資料",last_checked:day,link_status:"confirmed"});};
+ add(mid,"令和9年度入学者選抜募集要項",c.url,"募集要項・特色選抜配点",c.pages);
+ add(sid,"令和9年度特色選抜実績ランク表",c.rankUrl||c.url,"特色選抜実績ランク表",c.rankPages);
+ const rows=c.groups.flatMap(([category,activityName,values])=>values.flatMap((criteria,i)=>criteria?[{category,activityName,rank:c.rankNames[i],criteria,points:c.rankPoints[i]}]:[]));
+ if(!R.some(x=>x.achievementId===rid))R.push({achievementId:rid,schoolName:c.name,recordIds:[c.key],referenceYear:year,status:"confirmed",sourceIds:[sid],rows,notes:c.rankNotes});
+ Object.assign(b,{capacity:240,specialQuotaNumber:48,specialQuotaPercent:20,specialQuotaPercentDecimal:.2,specialQuotaOfficialText:"20%以内（48人）",generalQuotaNumberIfMaxSpecial:192,attendanceArea:c.area,outsideAreaNotes:y?null:"募集定員の10%以内で区域外から入学可。"});
+ const req=y?["3年間の評定平均3.0以上かつ評定合計81以上、評定1がないこと","各学年で無届欠席がなく、欠席総数が各学年15日以内","リーダーシップまたは得意分野を表現し、陽明第1号様式を提出","スポーツ分野をアピールする者はプレゼンの代わりに新体力テストを選択可"]:null;
+ const evidence=y?["特別活動は調査書の記載で判定し証明書不要。","部活動・資格等は最上位1件をA4原則1枚（不足の場合2枚）で証明。主催・規模の補助資料1枚（英検・数検・漢検・珠算は補助資料不要）。","陽明第1号様式をWebで提出。"]:["首里東様式（特色選抜実績確認用紙）をWeb提出。","最上位実績1件の証明を添付。団体競技は登録メンバーの証明も添付。","実績なし・3年間継続活動（Cランク）は証明資料の添付不要。"];
+ Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",quotaOfficialText:b.specialQuotaOfficialText,eligibility:["県内中学校等を2027年3月卒業見込みで学校の求める生徒像・出願要件を満たす者"],applicationRequirements:req,activityEvidenceRequired:null,evidenceDocuments:evidence,schoolApplicationForm:y?"陽明第1号様式（リーダーシップ用または得意分野用）":"首里東様式（特色選抜実績確認用紙）",desiredStudentProfile:y?["基礎学力と生活習慣を備え、進路目標に向け行動できる","協調性とリーダーシップ、または得意分野の実績を生かす意欲がある"]:["基礎学力と学習意欲、基本的生活習慣を備える","特別活動・部活動等に取り組み、仲間と協働できる"],notes:[y?"特色の集団面接等は2027年2月17日（13:15集合）。":"特色の個人面接は2027年2月19日（14:00集合、14:30開始）。","Web志願登録は1月18日～1月28日正午、出願書類は2月2日14時必着。"]});
+ if(y){q.presentation={required:null,format:"紙芝居式プレゼン",points:150,details:"B4程度、表紙込み5～7枚、指定4項目を各1枚、約3分。スポーツ分野は新体力テストを代替選択可。",duration:"約3分"};q.interview={required:true,format:"集団面接",points:50,details:"4～6人でテーマについて意見交換",duration:"約30分"};q.practicalTest={required:null,format:"スポーツ分野で選択可",points:150,details:"自己アピール＋シャトルラン・ハンドボール投げ・反復横跳び・上体起こし・立ち幅跳び"};}
+ else{q.interview={required:true,format:"個人面接",points:20,details:"面接官2人。志望理由、実績、進路、高校生活等。",duration:"約10分"};}
+ const sum=q.scoring.filter(x=>x.item!=="合計").reduce((a,v)=>a+v.points,0);if(sum!==c.total)throw Error("score mismatch "+c.key);
+ const message="令和9年度公式募集要項・実績ランク表で配点・出願・提出方法を照合。一般選抜比重は県公表資料と照合済み。";
+ Object.assign(r,{schoolAdmissionPageUrl:c.page,sourceIds:[...new Set([mid,sid,...(r.sourceIds||[])])],achievementRankIds:[rid],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:c.page,message},fieldStatus:{...r.fieldStatus,specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+q.summary,achievements:"令和9年度公式実績ランク表を収録。"},preparationGuide:{year,checked:day,points:[q.summary,"実技4教科評定は1.25倍、教科評定150点満点。",...(req||[]),...evidence,...(y?["プレゼンはB4程度5～7枚、約3分。スポーツ分野は新体力テストを選択可。","集団面接は4～6人で約30分。"]:["個人面接は約10分。S80・A60・B40・C20・D0点、資格にはSなし。"]),"一般選抜の調査書：学力検査等＝"+c.ratio+"。"],sourceId:mid,pdfPages:y?[2,3,4,5,6]:[2,3,4,10,11,12],additionalSourceIds:[sid],status:"checked"}});
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberShurihigashiYomei={date:day,programs:2};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
@@ -3689,7 +3740,7 @@ function specialPreparationDetailsHtml(r,pending,isYomei){
 
 
 function yomeiGradeHtml(){
- return `<details class="od-section"><summary>陽明の内申点を計算する（令和8年度方式）</summary><div class="od-inner">
+ return `<details class="od-section"><summary>陽明の内申点を計算する（令和9年度方式）</summary><div class="od-inner">
  <p class="note">各学年の評定を、主要5教科と実技4教科に分けて合計して入力します。未入力の場合は計算しません。</p>
  <form class="yomei-grade" onsubmit="event.preventDefault()" oninput="calculateYomeiGrade(this)">
  ${[1,2,3].map(y=>`<fieldset><legend>中${y}</legend><label>国・数・英・理・社の合計<input name="main${y}" type="number" min="5" max="25" step="1" inputmode="numeric" placeholder="5～25" aria-label="中${y} 主要5教科の評定合計"></label><label>音・美・保体・技家の合計<input name="practical${y}" type="number" min="4" max="20" step="1" inputmode="numeric" placeholder="4～20" aria-label="中${y} 実技4教科の評定合計"></label></fieldset>`).join('')}
