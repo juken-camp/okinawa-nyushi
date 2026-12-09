@@ -1370,6 +1370,7 @@ body.has-minatogawa-banner{padding-bottom:calc(var(--minatogawa-banner-space) + 
     <aside class="update-mini" aria-label="更新情報">
       <div class="update-mini-head"><span class="update-badge">NEW</span><b>更新情報</b><small>便利な機能を、随時アップデートしています。</small></div>
       <ul tabindex="0" aria-label="更新履歴。上下にスクロールできます">
+        <li><time datetime="2026-12-09">2026.12.09</time><a href="#schools">令和9年度の特色選抜3校の詳細・実績ランクと学校公式入試資料へのリンクを追補しました。全校の詳細は引き続き各資料の参照年度をご確認ください</a></li>
         <li><time datetime="2026-10-12">2026.10.12</time><a href="#schools">53校・149学科／課程の特色選抜ガイドを追加。配点・出願条件・検査内容・提出書類をまとめ、詳細欄との重複を整理しました</a></li>
         <li><time datetime="2026-09-29">2026.09.29</time><a href="#schedule">令和9年度の正式日程・全59校の募集枠、私立3校の入試情報、2026年平均点・学費支援を更新しました</a></li>
         <li><time datetime="2026-07-23">2026.07.23</time><a href="#schools">2026年度（令和8年度）の追跡調査データ145件を反映しました</a></li>
@@ -3070,6 +3071,82 @@ function hijuTxt(j){
   return "（原則どおり）";
 }
 
+
+/* 2026-12-09 令和9年度公式資料追補（両サイト共通） */
+(function(schools,method){
+ const D=window.ADMISSION_DETAILS,R=window.ACHIEVEMENT_RANKS.records,S=window.ADMISSION_SOURCES,day="2026-12-09",year="令和9年度";
+ const addSrc=(id,name,page,url,title,type)=>{if(!S.some(x=>x.source_id===id)) S.push({source_id:id,school_name:name,department:"",title,target_year:year,source_type:type,official_page_url:page,direct_file_url:url||"",file_format:url?"PDF":"HTML",pdf_viewer_page:"",heading:type,summary:"学校公式の令和9年度資料",last_checked:day,link_status:"confirmed"});return id;};
+ const unique=a=>[...new Set(a)];
+ for(const [name,page,desc] of schools){
+  const sid=addSrc("r9-dec-page-"+schools.findIndex(x=>x[0]===name),name,page,"",year+" "+name+"高校 "+desc,"募集要項・選抜関連資料");
+  for(const r of Object.values(D)){
+   if(r.schoolName!==name)continue;
+   r.schoolAdmissionPageUrl=page;r.sourceIds=unique([...(r.sourceIds||[]),sid]);
+   r.r9PublicationStatus="published_detail_review_pending";
+   r.r9Audit={...(r.r9Audit||{}),checked:day,targetYear:year,status:"published_detail_review_pending",sourceUrl:page,message:"令和9年度の公式入試資料の掲載を確認。学科別の詳細・配点・実績表は照合中です。以下の各欄の参照年度を確認し、最新の学校公式資料を優先してください。"};
+   r.reviewReasons=[r.r9Audit.message];r.reviewRequired=true;
+   if(r.preparationGuide)r.preparationGuide.additionalSourceIds=unique([...(r.preparationGuide.additionalSourceIds||[]),sid]);
+  }
+ }
+ const row=(category,rank,criteria,activityName="")=>({category,activityName,rank,criteria,points:null});
+ const score=(item,points,notes="")=>({item,points,notes});
+ const mk=(id,name,sourceId,rows,notes)=>({achievementId:id,schoolName:name,recordIds:[method.find(x=>x[1]===name)[0]],referenceYear:year,status:"confirmed",sourceIds:[sourceId],rows,notes});
+ for(const [id,name,url,rankUrl] of method){
+  const r=D[id];if(!r)throw Error("missing "+id);
+  const page=r.schoolAdmissionPageUrl,mid=addSrc(id+"-r9-dec-method",name,page,url,year+" 特色選抜詳細","特色選抜の配点・検査方法"),rid=addSrc(id+"-r9-dec-rank",name,page,rankUrl,year+" 実績ランク表・基準","特色選抜実績ランク表");
+  const p=r.specialSelection;
+  let points,rows,notes,rankNotes,summary;
+  if(name==="八重山"){
+   p.eligibility=["中学校等卒業見込み"];p.applicationRequirements=["1～3年の全教科の評定平均3.0以上"];
+   p.desiredStudentProfile=["学習・諸活動に意欲的で主体的に取り組み、協働して学べる生徒","基本的な生活習慣・規範意識・学力が身についている生徒"];
+   p.interview={required:true,format:"個人面接",details:"志望動機・進路希望・高校生活の抱負・中学校の活動実績など"};
+   p.presentation={required:true,format:"口頭の自己アピール",duration:"2分",topic:"中学校の校内外の活動から学んだことを一つ選んで説明",notes:"A3以下の紙資料は持込可、PC等は不可"};
+   p.evaluationItems=["学力検査","教科評定","諸活動の実績","面接・独自検査"];
+   p.scoring=[score("学力検査",250),score("教科評定",125,"3年間の全教科評定平均×25"),score("諸活動の実績",125,"提出最大2件、最上位1件を評価"),score("面接・独自検査",50,"合算配点"),score("合計",550)];
+   p.evidenceDocuments=["各実績の証明資料を1ファイルにまとめる（最大2実績）"];
+   summary="550点＝学力250＋評定125＋実績125＋面接・独自検査50。";
+   points=[summary,"評定平均3.0以上。評定平均×25で評定点を計算。","個人面接と2分の自己アピール。A3までの紙資料は可、PC不可。","実績最大2件を提出し最上位1件をA～Fで評価。"];
+   rows=[];const ranks=["A","B","C","D","E","F"],c=["九州・全国上位","県代表","県上位","県中位・地区代表","地区上位","その他"],q=["大学・一般程度","高校卒業程度","高校在学程度","中学卒業程度","中学在学程度","その他"],soc=["","全国表彰","県表彰","市町村表彰・生徒会会長","長期継続・生徒会副会長","その他"],vol=["","全国表彰","県表彰","市町村表彰","長期継続","その他"];
+   ranks.forEach((rank,i)=>{for(const cat of ["文化","スポーツ"])rows.push(row(cat,rank,c[i]));rows.push(row("資格",rank,q[i]));if(soc[i])rows.push(row("社会活動",rank,soc[i]));if(vol[i])rows.push(row("ボランティア",rank,vol[i]));});
+   rankNotes=["実績125点満点。ランク別の具体的な得点は公開資料に記載なし。","文化・スポーツの大会は主催・規模等で総合判断。社会活動・ボランティアは原則継続的活動。流派の級・段位は資格として扱わない。"];
+  }else if(name==="那覇"){
+   summary="550点＝学力250＋評定135＋特別活動20＋部活動・資格等145。面接はA～Cで別評価。";
+   points=[summary,"3年間の無届欠席なし・全教科評定平均4.0以上（小数第2位四捨五入）。","文化・スポーツ・資格から最も顕著な実績1件のみ申請。証明資料と主催の分かる書類、団体競技では本人の登録証明が必要。","個人面接約5分。"];
+   p.eligibility=["3年間に無届欠席がない","1～3年の全教科の評定平均4.0以上（小数第2位四捨五入）"];p.applicationRequirements=["両方を満たす"];
+   p.scoring=[score("学力検査",250),score("教科評定",135,"9教科×3年の評定合計"),score("特別活動",20),score("部活動・資格等",145,"最も顕著な実績1件"),score("合計",550),score("面接",null,"A～Cの別評価")];
+   p.interview={required:true,format:"個人面接",duration:"約5分",details:"志望理由・進路・目標・中学校の活動。A～C評価"};
+   p.evidenceDocuments=["実績証明の写し","大会等の主催者が分かる書類","団体競技は登録メンバーの証明"];
+   rows=[row("文化","B","県大会最優秀"),row("文化","C","県大会優秀"),row("文化","D","県大会優良"),row("文化","E","その他"),row("スポーツ","B","県1位または県代表"),row("スポーツ","C","県ベスト4以上"),row("スポーツ","D","県ベスト8以上"),row("スポーツ","E","地区を経て県大会出場"),row("資格","A1","英検・漢検1級"),row("資格","A4","英検・漢検準1級、数検1級"),row("資格","A7","数検準1級"),row("資格","B","英検・漢検・数検2級"),row("資格","C","英検準2級プラス、英検・漢検・数検準2級"),row("資格","D","英検・漢検・数検3級"),row("資格","E","その他")];
+   ["全国優勝・金賞・最優秀","全国ベスト4・銀賞・優秀","全国ベスト8・銅賞・優良","全国出場・九州優勝等","九州ベスト4・銀賞・優秀","九州ベスト8・銅賞・優良","九州出場"].forEach((v,i)=>{rows.push(row("文化・スポーツ","A"+(i+1),v));rows.push(row("文化・スポーツ","A"+(i+8),v+"（A1～A7と同等と認められない規模・水準の場合）"));});
+   ["生徒会会長","生徒会副会長","HR長","副HR長"].forEach((v,i)=>rows.push(row("特別活動","ABCD"[i],v)));
+   rankNotes=["部活動等145点、特別活動20点。ランク別の点数は公開表に記載なし。珠算・書道・武道等の級段位は対象外。"];
+   const gsid=addSrc(id+"-r9-dec-general",name,page,"https://www.naha-h.open.ed.jp/b7526d02d8113d13f3fed535bbad9dce522cad93.pdf",year+" 合否判定基準","一般・特色選抜合否判定基準");
+   r.sourceIds=unique([...r.sourceIds,gsid]);r.referenceYear=year;r.status="current_confirmed";r.basic.outsideAreaNotes="特色の区域外は10人以内。一般の区域外許容人員は40人から特色の区域外合格者を引いた人数。";r.generalSelection.selectionMethod="調査書・必要書類・学力検査等・面接で選抜。比重は4.5:5.5。";
+  }else{
+   summary="800点＝学力250＋評定135＋実績400（活動350・資格50）＋面接15。";
+   points=[summary,"3年間の評定合計100以上・評定1なし・欠席合計30日以内・無届欠席5日以内。","活動実績はスポーツ・文化または特別活動の1件。追加で資格1件（英検・数検準2級以上、漢検2級以上）。","個人面接約5分、面接委員2名。特別枠5%を特色枠25%に含む。"];
+   p.applicationRequirements=["3年間に評定1なし","3年間の評定合計100点以上","3年間の欠席合計30日以内","3年間の無届欠席合計5日以内"];
+   p.desiredStudentProfile=["挑戦する姿勢、自律・協働・公共性、主体的な探究意欲"];
+   p.interview={required:true,format:"個人面接",points:15,duration:"約5分",details:"面接委員2名。志望理由、進路希望、高校生活の抱負、中学校の活動状況"};
+   p.scoring=[score("学力検査",250),score("教科評定",135,"9教科×3年"),score("活動実績",350,"スポーツ・文化または特別活動から1件"),score("資格",50,"追加資格1件"),score("面接",15),score("合計",800)];
+   p.evidenceDocuments=["活動実績を証明する資料、団体種目の登録証明","資格の証明資料"];
+   rows=[];let a=["全国出場・九州上位","九州出場・県代表","県上位","県中位","地区を経て県大会出場"],b=["全国・九州表彰","県表彰","地区表彰・生徒会会長","市町村表彰","生徒会副会長"];
+   ["Ⅰ","Ⅱ","Ⅲ","Ⅳ","Ⅴ"].forEach((v,i)=>{rows.push(row("文化",v,a[i]));rows.push(row("スポーツ",v,a[i]));rows.push(row("特別活動",v,b[i]));});
+   ["英検1級等・数検1級","英検準1級等・数検準1級・漢検1級","英検2級等・数検2級・漢検準1級","英検準2級等・数検準2級・漢検2級"].forEach((v,i)=>rows.push(row("資格",["Ⅰ","Ⅱ","Ⅲ","Ⅳ"][i],v)));
+   rankNotes=["活動350点、追加資格50点。ランク別得点は公開資料で未確認。","実績を証明する資料が必要。規模・主催等を学校が総合判断。"];
+  }
+  p.scoringPublicationStatus="confirmed";p.referenceYear=year;p.selectionMethod=summary;p.summary=summary;p.notes=name==="普天間"?["特色受検者が同校の一般選抜も受検する場合、一般の面接は実施しない。"]:[];
+  const rankId=id+"-r9-dec-ranks";R.push(mk(rankId,name,rid,rows,rankNotes));
+  r.achievementRankIds=unique([rankId,...(r.achievementRankIds||[])]);r.sourceIds=unique([mid,rid,...r.sourceIds]);r.fieldStatus={...r.fieldStatus,specialEligibility:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"};
+  r.userSummary={...r.userSummary,headline:year+"。"+summary,special:summary,achievements:"令和9年度の公式実績ランク表を収録。"};
+  r.preparationGuide={year,checked:day,points,sourceId:mid,pdfPages:[1],additionalSourceIds:[rid,...r.sourceIds.filter(x=>x.endsWith("-r9-dec-general"))],status:"checked"};
+  r.r9PublicationStatus=name==="那覇"?"school_detail_confirmed":"school_detail_partial";
+  r.r9Audit={...r.r9Audit,status:r.r9PublicationStatus,message:name==="那覇"?"令和9年度の特色選抜詳細・実績ランク・一般選抜基準を確認。":"令和9年度の特色選抜詳細・実績ランクを確認。一般選抜など未照合の情報は各欄の参照年度を確認してください。"};
+  r.reviewRequired=name!=="那覇";r.reviewReasons=r.reviewRequired?[r.r9Audit.message]:[];r.dataCompleteness=r.reviewRequired?"school_detail_partial":"school_detail_confirmed";
+ }
+ const meta=D._meta;
+ if(meta){const v=Object.values(D).filter(x=>x.existingId);meta.practicalGuideCurrentPrograms=v.filter(x=>x.preparationGuide?.year===year&&x.preparationGuide.status==="checked").length;meta.practicalGuidePreviousPrograms=v.filter(x=>x.preparationGuide?.year==="令和8年度"&&x.preparationGuide.status==="checked").length;meta.decemberUpdate={date:day,confirmedDetails:3,publicationLinks:schools.length,scope:"追加確認。全校の詳細再照合は未完了。"};}
+})([["八重山","https://www.yaeyama-h.open.ed.jp/post-11.html","募集要項（11月修正）、特色選抜詳細・実績表"],["那覇","https://www.naha-h.open.ed.jp/post.html","募集要項、特色選抜詳細、実績ランク表、合否判定基準"],["普天間","https://www.futenma-h.open.ed.jp/2026/10/post-58.html","募集要項、特色選抜・一般選抜基準、実績報告書"],["浦添工業","https://www.urasoe-th.open.ed.jp/post.html","10月30日修正版の募集要項、活動実績基準表"],["開邦","https://www.kaiho-h.open.ed.jp/nyushi.html","令和9年度募集要項（10月30日掲載）"],["前原","https://www.maehara-h.open.ed.jp/","令和9年度高校入試情報の更新"],["那覇工業","https://www.naha-th.open.ed.jp/post.html","令和9年度募集要項（定時制は学校の定時制サイトも参照）"],["小禄","https://www.oroku-h.open.ed.jp/post.html","10月28日更新の募集要項・特色選抜関連資料"],["石川","https://www.ishikawa-h.open.ed.jp/","令和9年度入試資料"],["沖縄工業","https://www.okinawa-th.open.ed.jp/post-21.html","令和9年度募集要項"],["本部","https://www.motobu-h.open.ed.jp/post.html","令和9年度募集要項"],["那覇国際","https://www.nahakokusai-h.open.ed.jp/nyushi-2027.html","募集要項、活動実績申請書、選択科目希望調査票"],["浦添","https://www.urasoe-h.open.ed.jp/nyushi.html","募集要項・特色選抜特別枠様式"],["浦添商業","https://www.urasoe-ch.open.ed.jp/post.html","募集要項・選抜基準・実績ランク表"],["嘉手納","https://www.kadena-h.open.ed.jp/entrance-exams.html","募集要項・特色選抜の生徒像・選抜方法"],["糸満","https://www.itoman-h.open.ed.jp/post-3.html","令和9年度募集要項・特色選抜関連資料"],["球陽","https://www.kyuyo-h.open.ed.jp/HighSchoolEntranceExam/post-6.html","募集要項・合否基準"],["具志川商業","https://www.gushikawa-ch.open.ed.jp/","令和9年度特色選抜ランク表"],["南部工業","https://www.nanbu-th.open.ed.jp/","令和9年度募集要項・特色選抜詳細版"],["南部農林","https://www.nanbu-ah.open.ed.jp/","令和9年度募集要項"],["名護商工","https://www.nago-th.open.ed.jp/index.html","令和9年度募集要項"]],[["yaeyama-f","八重山","https://www.yaeyama-h.open.ed.jp/85c420c9caef2a36f12896b7cdf9a2f8c5de0228.pdf","https://www.yaeyama-h.open.ed.jp/cca8e8d0e9e9e9ded28997ec460d1d2c4bc73260.pdf"],["naha-f","那覇","https://www.naha-h.open.ed.jp/6dc72a4151598e948b55c637495c46ae94953759.pdf","https://www.naha-h.open.ed.jp/0c1eb19af26cff37c4ffb840b6c65243675a2b3c.pdf"],["futenma-f","普天間","https://www.futenma-h.open.ed.jp/futenma-h/38cb4a9158f7fa84884f0023708747d613029b4b.pdf","https://www.futenma-h.open.ed.jp/futenma-h/8fe0a2d8e023fe4708ed26afc443edbded33694c.pdf"]]);
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
