@@ -3519,6 +3519,35 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberAgriculture={date:day,programs:10};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
+
+/* 2026-12-10 南部工業 令和9年度公式資料照合 */
+(function applyDec10NanbuTech(D,S){
+ const year="令和9年度",day="2026-12-10",page="https://www.nanbu-th.open.ed.jp/";
+ const sources=[
+ ["nanbuko-r9-dec-main","募集要項","2efeec87518e8233f6c0f5112d3575238e198564.pdf","2-5"],
+ ["nanbuko-r9-dec-method","特色選抜詳細版","132b9595b07bfbf8d0fa2428bb531756049df9d4.pdf","1-4"],
+ ["nanbuko-r9-dec-criteria","特色・一般合否判定基準","0afbcd939570946098e00280422dbb4c1dedbce9.pdf","1-2"],
+ ["nanbuko-r9-dec-form","活動実績等申請書","590558ebbeffe21015e87e43983a3f02fadaf8f5.pdf","1"]];
+ const ids=sources.map(x=>x[0]);
+ const specs=[["nanbuko-ki",40,1,"機械の技術や資格取得に関心を持ち、実習に意欲的に参加する"],["nanbuko-de",40,2,"電気技術の習得や製作、資格取得に意欲を持つ"],["nanbuko-kd",20,3,"建築・設備の技術や製作、資格取得に関心を持つ"],["nanbuko-sg",20,4,"建築・設備の技術や製作、資格取得に関心を持つ"]];
+ for(const [key] of specs){if(!D[key]||D[key].schoolName!=="南部工業")throw Error(key);}
+ for(const [id,title,file,pages] of sources){if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:"南部工業",department:"",title:year+" "+title,target_year:year,source_type:title,official_page_url:page,direct_file_url:page+file,file_format:"PDF",pdf_viewer_page:pages,heading:title,summary:"学校公式の令和9年度資料",last_checked:day,link_status:"confirmed"});}
+ for(const [key,capacity,pdfPage,profile] of specs){
+ const r=D[key],b=r.basic,q=r.specialSelection,g=r.generalSelection,quota=capacity*0.3,arch=capacity===20,other=key==="nanbuko-kd"?"nanbuko-sg":"nanbuko-kd";
+ const req=["評定平均2.0以上","県内の中学校等に在籍し、当該年度3月に卒業見込みであること","学校の求める生徒像と選抜の観点に合致すること"];
+ const docs=["活動実績等申請書は実績の有無を問わずWeb出願に添付する。","調査書に記載され証明可能な実績の上位1件（分野が複数なら2件以内）を申請する。","賞状・認定証などの証明をWeb登録し、団体競技は登録メンバーの証明も添付する。"];
+ const scoring=[{item:"学力検査",points:250},{item:"教科評定",points:150,notes:"実技4教科1.25倍"},{item:"活動実績",points:50},{item:"作文",points:30},{item:"個人面接",points:20}];
+ const summary="500点＝学力250＋教科評定150＋活動実績50＋作文30＋面接20。";
+ const message="令和9年度募集要項・特色選抜詳細版・合否判定基準・活動実績等申請書を照合。活動実績のランク別配点は確認した公開資料に記載なし。";
+ Object.assign(b,{capacity,specialQuotaNumber:quota,specialQuotaPercent:30,specialQuotaPercentDecimal:0.3,specialQuotaOfficialText:"30%以内（"+quota+"人）",generalQuotaNumberIfMaxSpecial:capacity-quota,attendanceArea:"県全域",secondChoice:{available:arch,combinations:arch?[{recordId:other,track:"全日制",department:"建築設備科",course:other==="nanbuko-kd"?"建築デザイン":"設備工学"}]:[],notes:"一般選抜のみ建築設備科内の他コースを第2希望にできる。特色選抜は1学科・1コースのみ。"}});
+ Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",quotaNumber:quota,quotaPercent:30,quotaOfficialText:b.specialQuotaOfficialText,eligibility:req,applicationRequirements:req,desiredStudentProfile:[profile,"規律を守り、仲間と協力して安全に実習に取り組める生徒"],activityFields:["文化・スポーツ","社会活動・ボランティア","芸術・研究・留学等","資格等"],evaluationItems:scoring.map(x=>x.item),activityEvidenceRequired:true,evidenceDocuments:docs,schoolApplicationForm:"活動実績等申請書（全員必須）",otherDocuments:null,interview:{required:true,format:"個人面接",points:20,duration:"10分",details:"面接官2名。志望理由・進路・学校生活・中学での活動を評価。"},essay:{required:true,format:"作文",points:30,duration:"30分",length:"400字以内",details:"2027年2月8日正午までにテーマ公表。構成と意欲を評価。"},shortEssay:null,presentation:null,practicalTest:null,schoolIndependentTest:true,tests:[{name:"学力検査",required:true,points:250,notes:"5教科各50点（思考力等を問う記述式を除く）"},{name:"作文",required:true,points:30,notes:"400字以内、30分"},{name:"個人面接",required:true,points:20,notes:"10分、面接官2名"}],scoring:[...scoring,{item:"合計",points:500}],summary,selectionMethod:summary,notes:["特色選抜面接は2027年2月12日13時集合。学校指定の名札を着用。","作文のテーマは2027年2月8日正午までに公表。","活動実績のランク別配点は確認した公開資料に記載なし。"]});
+ Object.assign(g,{recordRatio:5,examRatio:5,officialRatio:"5:5",ratioType:"standard_5_5",sameAsPrefecturalStandard:true,recordEmphasis:false,examEmphasis:false,summary:"調査書：学力検査等＝5：5。",selectionMethod:"調査書・学力検査・面接の結果を総合して判定。",notes:["一般選抜で第2希望を指定できるのは建築設備科内の他コースのみ。"]});
+ Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([...ids,...(r.sourceIds||[])])],achievementRankIds:[],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message},fieldStatus:{...r.fieldStatus,basic:"confirmed",generalSelection:"confirmed",specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"not_found",secondChoice:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+summary,general:g.summary,special:summary,achievements:"活動実績50点。ランク別配点は公開資料で確認できず。",tests:"学力検査・作文・個人面接"},preparationGuide:{year,checked:day,points:[summary,...req,"実技4教科の評定を1.25倍。",...docs,"作文400字以内・30分、面接10分。一般選抜5:5。",b.secondChoice.notes],sourceId:ids[1],pdfPages:[pdfPage],additionalSourceIds:[ids[0],ids[2],ids[3]],status:"checked"}});
+ if(scoring.reduce((a,x)=>a+x.points,0)!==500)throw Error("score sum");
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNanbuTech={date:day,programs:4};}
+})(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
