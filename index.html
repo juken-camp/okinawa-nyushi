@@ -3622,6 +3622,46 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberYaeyama={date:day,programs:1};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 那覇・普天間 令和9年度公式資料照合 */
+(function applyDec10NahaFutenma(D,R,S){
+ const year="令和9年度",day="2026-12-10";
+ const common="調査書：学力検査等＝4.5：5.5。";
+ const configs=[
+ {key:"naha-f",name:"那覇",page:"https://www.naha-h.open.ed.jp/post.html",base:"https://www.naha-h.open.ed.jp/",cap:400,quota:100,area:"那覇市・豊見城市・浦添市・西原町及び通学区域規則別表第2の地域",outside:"特色は区域外10人以内、一般は40人以内から特色区域外合格者数を差し引く。",total:550,files:[["main","募集要項","9c4d2dcbcc8c02eaea9ad7c3ad7dd927d201ba63.pdf","3-6"],["method","特色選抜詳細版","6dc72a4151598e948b55c637495c46ae94953759.pdf","1"],["rank","特色選抜実績ランク表","0c1eb19af26cff37c4ffb840b6c65243675a2b3c.pdf","1"],["criteria","特色・一般合否判定基準","b7526d02d8113d13f3fed535bbad9dce522cad93.pdf","1-2"]],req:["3年間の無届欠席が0日","中1～中3の全27評定の平均が4.0以上（小数第2位を四捨五入）"],profile:["生活習慣と規範意識を備える","基礎学力を持ち協働して課題を解決する","多様性を尊重し主体的に学ぶ"],evidence:["文化・スポーツ・資格から最上位1件のみを申請。賞状等、主催・規模の資料、団体なら登録メンバー証明をWeb添付。","特別活動は調査書で評価。ランク表該当実績がない場合のみ那覇高校独自様式をWeb提出。"],form:"那覇高校独自様式（該当実績なしの場合）",scoring:[{item:"学力検査",points:250},{item:"教科評定",points:135,notes:"9教科3年間の評定を補正せず合計"},{item:"特別活動",points:20},{item:"部活動・資格取得等",points:145}],interview:{required:true,format:"個人面接",points:null,duration:"約5分",details:"A・B・Cの3段階。志望理由、進路、学校生活の目標、中学での活動等。"},dates:["特色面接：2027年2月17日14:30（13:40体育館集合）。","合格者オリエンテーション：2027年3月24日予定。"],summary:"550点＝学力250＋教科評定135＋特別活動20＋部活動・資格145。面接はABC別評価。"},
+ {key:"futenma-f",name:"普天間",page:"https://www.futenma-h.open.ed.jp/2026/10/post-58.html",base:"https://www.futenma-h.open.ed.jp/futenma-h/",cap:360,quota:90,area:"恩納村・うるま市・読谷村・嘉手納町・沖縄市・北谷町・宜野湾市・北中城村・中城村及び通学区域規則別表第2の地域",outside:"特色は区域外9人以内、一般は36人以内から特色区域外合格者数を差し引く。",total:800,files:[["main","募集要項","a7f90ceb51a586586b0442b581bb5ec182f6732c.pdf","3,11-15"],["method","特色選抜詳細版","38cb4a9158f7fa84884f0023708747d613029b4b.pdf","1"],["rank","特色選抜基準・実績ランク表","8fe0a2d8e023fe4708ed26afc443edbded33694c.pdf","1-2"],["criteria","一般選抜基準","ba48ac07c7f1908d2fad155f0430571d6eeefe7a.pdf","1"],["form","活動実績報告書と記入方法","0cd28f7c3cc5cf3db6bbfe1f7ae70f35da480ad2.pdf","1-3"]],req:["中1～中3に評定1がない","3年間の9教科評定合計100点以上","3年間の欠席合計30日以内（令和8年度参考の20日以内から更新）","3年間の無届欠席5日以内"],profile:["自ら挑戦し探究を続ける","自律と協働を大切にする","基礎学力と生活習慣を備え、学校活動に積極的に関わる"],evidence:["本人直筆の特色選抜活動実績報告書をWeb提出。活動実績1件と資格実績1件を申請し、ない場合は実績なしと記入。","活動・資格の証明資料をWeb添付。団体競技は登録メンバーの証明。学校応募の大会は校長公印付き参加申込書。"],form:"特色選抜活動実績報告書（本人直筆）",scoring:[{item:"学力検査",points:250},{item:"教科評定",points:135,notes:"9教科3年間の評定を補正せず合計"},{item:"活動実績",points:350,notes:"スポーツ・文化又は特別活動のいずれか1件"},{item:"資格",points:50,notes:"英検・数検準2級以上、漢検2級以上から1件"},{item:"個人面接",points:15}],interview:{required:true,format:"個人面接",points:15,duration:"約5分",details:"面接官2人。志望理由、進路希望、高校生活の抱負、中学での活動等。"},dates:["特色面接：2027年2月12日14:20（14:00集合）。","特色面接時に特進クラス・芸術科目の希望調査票を提出。","合格者オリエンテーション：2027年3月26日13:30、保護者同伴。"],summary:"800点＝学力250＋教科評定135＋活動350＋資格50＋面接15。"}
+ ];
+ for(const c of configs){
+ const r=D[c.key];if(!r||r.schoolName!==c.name)throw Error(c.key);
+ const n=c.key==="naha-f",q=r.specialSelection,b=r.basic,g=r.generalSelection,ids=c.files.map(x=>c.key+"-r9-dec-"+x[0]),rid=c.key+"-r9-dec-ranks";
+ const rankId=ids[2],rows=[];
+ const add=(category,rank,criteria,activityName="")=>rows.push({category,activityName,rank,criteria,points:null});
+ if(n){
+ const normal=["優勝・金賞・最優秀","ベスト4・銀賞・優秀","ベスト8・銅賞・優良","出場"];
+ for(let k=0;k<7;k++){const rank="A"+(k+1);if(k<4)add("文化・スポーツ",rank,"全国大会 "+normal[k]);if(k>=3)add("文化・スポーツ",rank,"九州大会 "+normal[k-3]);}
+ for(let k=0;k<7;k++){const rank="A"+(k+8);if(k<4)add("文化・スポーツ",rank,"全国大会 "+normal[k]+"（A1～A7相当と認められない大会）");if(k>=3)add("文化・スポーツ",rank,"九州大会 "+normal[k-3]+"（同左の条件）");}
+ [["A1","英検・漢検1級"],["A4","英検・漢検準1級、数検1級"],["A7","数検準1級"],["B","英検・漢検・数検2級"],["C","英検準2級プラス、英検・漢検・数検準2級"],["D","英検・漢検・数検3級"],["E","上記以外の資格"]].forEach(([a,v])=>add("資格取得",a,v));
+ [["B","県大会最優秀","県1位又は県代表"],["C","県大会優秀","県大会ベスト4以上"],["D","県大会優良","県大会ベスト8以上"],["E","上記以外","地区大会を経て県大会出場"]].forEach(([a,x,y])=>{add("文化活動",a,x);add("スポーツ活動",a,y);});
+ [["A","生徒会長"],["B","生徒会副会長"],["C","HR長"],["D","副HR長"]].forEach(([a,v])=>add("特別活動",a,v));
+ }else{
+ const vals=["全国大会出場・九州大会上位","九州大会出場・県代表","県大会上位","県大会中位","地区大会を経て県大会出場"],special=["全国・九州表彰","県表彰","地区表彰・生徒会長","市町村表彰","生徒会副会長"],ranks=["I","II","III","IV","V"];
+ vals.forEach((v,i)=>{add("文化活動",ranks[i],v);add("スポーツ活動",ranks[i],v);add("特別活動等",ranks[i],special[i]);});
+ ["英検1級等・数検1級","英検準1級等・数検準1級・漢検1級","英検2級等・数検2級・漢検準1級","英検準2級等・数検準2級・漢検2級"].forEach((v,i)=>add("資格取得",ranks[i],v));
+ }
+ const total=c.scoring.reduce((a,x)=>a+x.points,0);if(total!==c.total||rows.length!==(n?35:19))throw Error("score or rank mismatch "+c.key+" "+rows.length);
+ const rankNotes=n?["部活動・資格は最上位1件145点。特別活動20点は別評価。ランク別の点数は非公表。","珠算・書道・武道の級段位は評価対象外。大会等は別途公式基準を参照。"]:["文化・スポーツ又は特別活動から1件350点、資格は別に1件50点。ランク別点数は非公表。","大会規模や主催等を考慮。団体種目は登録メンバーに限る。"];
+ for(const [i,[kind,title,file,pages]] of c.files.entries())if(!S.some(x=>x.source_id===ids[i]))S.push({source_id:ids[i],school_name:c.name,department:"普通科",title:year+" "+title,target_year:year,source_type:title,official_page_url:c.page,direct_file_url:c.base+file,file_format:"PDF",pdf_viewer_page:pages,heading:title,summary:"令和9年度学校公式資料",last_checked:day,link_status:"confirmed"});
+ if(!R.some(x=>x.achievementId===rid))R.push({achievementId:rid,schoolName:c.name,recordIds:[c.key],referenceYear:year,status:"confirmed",sourceIds:[rankId],rows,notes:rankNotes});
+ Object.assign(b,{capacity:c.cap,specialQuotaNumber:c.quota,specialQuotaPercent:25,specialQuotaPercentDecimal:.25,specialQuotaOfficialText:"25%以内（"+c.quota+"人以内、特別枠5%を含む）",generalQuotaNumberIfMaxSpecial:c.cap-c.quota,attendanceArea:c.area,outsideAreaNotes:c.outside});
+ const req=["県内中学校等に在籍し2027年3月卒業見込みで、学校の求める生徒像・重視する観点を理解していること",...c.req];
+ Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",quotaNumber:c.quota,quotaPercent:25,quotaOfficialText:b.specialQuotaOfficialText,eligibility:req,applicationRequirements:c.req,desiredStudentProfile:c.profile,activityFields:n?["特別活動","文化活動","スポーツ活動","資格取得"]:["文化活動","スポーツ活動","特別活動等","資格取得"],evaluationItems:c.scoring.map(x=>x.item).concat(n?["個人面接"]:[]),activityEvidenceRequired:null,evidenceDocuments:c.evidence,schoolApplicationForm:c.form,interview:c.interview,schoolIndependentTest:false,tests:[{name:"学力検査",required:true,points:250,notes:"5教科各50点（思考力等を問う記述式を除く）"},{name:"個人面接",required:true,points:c.interview.points,notes:c.interview.details}],scoring:[...c.scoring,{item:"合計",points:total},...(n?[{item:"面接",points:null,notes:"ABC別評価"}]:[])],summary:c.summary,selectionMethod:c.summary,notes:[...c.dates,"Web登録は1月18日～1月28日正午、出願書類は2月2日14時必着。"]});
+ Object.assign(g,{recordRatio:4.5,examRatio:5.5,officialRatio:"4.5:5.5",ratioType:"exam_emphasis_4_5_5_5",sameAsPrefecturalStandard:false,recordEmphasis:false,examEmphasis:true,summary:common,selectionMethod:common+"調査書・学力検査等の総合評価。",notes:[c.outside,...(!n?["特色でも同校を受検した場合は一般面接なし。"]:[])],...(!n?{interview:{required:true,format:null,points:null,treatment:"特色で同校受検済みの場合は一般面接免除。"}}:{schoolIndependentTest:false})});
+ const message="令和9年度公式募集要項・特色選抜詳細・実績ランク・合否基準を照合。ランク別の個別配点は公開資料に記載なし。";
+ Object.assign(r,{schoolAdmissionPageUrl:c.page,sourceIds:[...new Set([...ids,...(r.sourceIds||[])])],achievementRankIds:[rid],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:c.page,message},fieldStatus:{...r.fieldStatus,basic:"confirmed",generalSelection:"confirmed",specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+c.summary,general:common,special:c.summary,achievements:"令和9年度実績ランク表を収録。",tests:"学力検査・個人面接"},preparationGuide:{year,checked:day,points:[c.summary,...c.req,"特色の評定は3年間9教科を補正せず合計135点。",...c.evidence,...c.dates,common],sourceId:ids[1],pdfPages:[1],additionalSourceIds:ids.filter(x=>x!==ids[1]),status:"checked"}});
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNahaFutenma={date:day,programs:2};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
+
 
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
