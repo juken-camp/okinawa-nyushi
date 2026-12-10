@@ -3695,6 +3695,33 @@ Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([mid,...(rank
 if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberThreeSchools={date:day,programs:7};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 中部商業募集要項の追補 */
+(function applyDec10ChubuGuidelines(D,S){
+const id="chubusho-r9-dec10-guidelines", page="https://www.chubu-ch.open.ed.jp/post-9.html", url="https://www.chubu-ch.open.ed.jp/e641760625d1a58c13fd31d38504cb70109f5641.pdf";
+const rows=[["chubusho-sogo",120,48],["chubusho-joho",80,32],["chubusho-kokusai",40,16],["chubusho-spo",40,20]];
+if(!Array.isArray(S)||rows.some(([k])=>D[k]?.schoolName!=="中部商業"))return;
+if(!S.some(s=>s.source_id===id))S.push({source_id:id,school_name:"中部商業",department:"",title:"令和9年度 入学者募集要項",target_year:"令和9年度",source_type:"募集要項",official_page_url:page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:"2-8",heading:"募集定員・出願要件・面接・実技検査",summary:"募集人員、面接と実技の日程、一般選抜の再受検免除を確認。",last_checked:"2026-12-10",link_status:"confirmed"});
+for(const [key,capacity,quota] of rows){
+const r=D[key],q=r.specialSelection,g=r.generalSelection,sport=key==="chubusho-spo";
+const seats="募集要項記載：募集定員"+capacity+"名、特色選抜募集人員"+quota+"名。";
+const interview="特色選抜面接：2027年2月16日13時30分集合、14時開始（体育館集合）。";
+const general="一般選抜面接：2027年3月4日13時10分開始。同一校の特色選抜で面接済みの場合は再面接なし。";
+const practical="生涯スポーツ科は第二志望者も一般選抜実技の対象。同一校の特色選抜で実技受検済みの場合は再受検なし。";
+const sports="専攻種目は志願者名簿の備考欄に記入。専門実技の具体的内容は受検時に説明される。体育着・体育館シューズ・運動靴・専攻種目の用具を準備。";
+const add=(old,more)=>[...new Set([...(Array.isArray(old)?old:[]),...more])];
+r.sourceIds=add(r.sourceIds,[id]);
+q.notes=add(q.notes,[seats,interview,...(sport?[sports]:[])]);
+q.interview={...q.interview,details:[q.interview?.details,interview].filter(Boolean).join(" ")};
+g.notes=add(g.notes,[general,...(sport?[practical,sports]:[])]);
+g.interview={...g.interview,required:true,treatment:general};
+if(sport){g.practicalTest={...g.practicalTest,required:true,details:practical+" "+sports};q.practicalTest={...q.practicalTest,details:[q.practicalTest?.details,sports].filter(Boolean).join(" ")};}
+if(r.preparationGuide){r.preparationGuide.points=add(r.preparationGuide.points,[seats,interview,general,...(sport?[practical,sports]:[])]);r.preparationGuide.additionalSourceIds=add(r.preparationGuide.additionalSourceIds,[id]);}
+const msg="募集要項も確認済み。活動別ランク配点の別紙は未確認。生涯スポーツ科の専門実技詳細は受検時に説明される。";
+r.reviewRequired=true;r.reviewReasons=[msg];if(r.r9Audit)r.r9Audit.message=msg;
+}
+})(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
+
+
 
 
 
