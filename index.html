@@ -3595,6 +3595,34 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNoteSchools={date:day,schools:4,programs:8,detailCriteria:"添付本文未照合"};}
 })(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 八重山高校 令和9年度募集要項・訂正・実績審査基準 */
+(function applyDec10Yaeyama(D,R,S){
+ const year="令和9年度",day="2026-12-10",page="https://www.yaeyama-h.open.ed.jp/post-11.html",home="https://www.yaeyama-h.open.ed.jp/",key="yaeyama-f",r=D[key];
+ if(!r||r.schoolName!=="八重山")throw Error(key);
+ const main="yaeyama-r9-dec-main",method="yaeyama-r9-dec-method",rank="yaeyama-r9-dec-rank",notice="yaeyama-r9-dec-notice",rid="yaeyama-r9-dec-ranks";
+ const add=(id,title,url,pages)=>{if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:"八重山",department:"普通科",title,target_year:year,source_type:title,official_page_url:id===notice?home:page,direct_file_url:url,file_format:url?"PDF":"HTML",pdf_viewer_page:pages,heading:title,summary:"令和9年度学校公式資料",last_checked:day,link_status:"confirmed"});};
+ add(main,"令和9年度募集要項（11月修正版）",home+"b48df57fca7250510bc686f1d436f8faab3a1354.pdf","2-6");
+ add(method,"令和9年度特色選抜・求める生徒像・選抜方法",home+"85c420c9caef2a36f12896b7cdf9a2f8c5de0228.pdf","1");
+ add(rank,"令和9年度諸活動の実績審査基準",home+"cca8e8d0e9e9e9ded28997ec460d1d2c4bc73260.pdf","1");
+ add(notice,"2026年11月28日入試情報更新（オリエンテーション日程訂正）",null,null);
+ const groups=[["文化活動",["九州・全国大会上位","県代表相当","県上位","県中位・地区代表","地区上位","その他"]],["スポーツ活動",["九州・全国大会上位","県代表相当","県上位","県中位・地区代表","地区上位","その他"]],["社会活動",[null,"全国規模表彰","県規模表彰","市町村規模表彰・生徒会長","長期間継続・生徒会副会長","その他"]],["ボランティア",[null,"全国規模表彰","県規模表彰","市町村規模表彰","長期間継続","その他"]],["資格取得",["大学・一般相当","高校卒業相当","高校在学相当","中学卒業相当","中学在学相当","その他"]]];
+ const rows=groups.flatMap(([category,values])=>values.flatMap((criteria,i)=>criteria?[{category,activityName:"",rank:"ABCDEF"[i],criteria,points:null}]:[]));
+ if(!R.some(x=>x.achievementId===rid))R.push({achievementId:rid,schoolName:"八重山",recordIds:[key],referenceYear:year,status:"confirmed",sourceIds:[rank],rows,notes:["最高位の実績1件を125点満点で評価。実績証明は最大2件、各1ファイル。ランク別配点は非公表。","文化・スポーツは大会規模や主催団体等を考慮。社会・ボランティア活動は原則継続活動。","流派内の空手・書道・三線・舞踊等の級段位は資格対象外。大会等での実績は文化・スポーツで評価。"]});
+ const q=r.specialSelection,b=r.basic,g=r.generalSelection;
+ const req=["中1～中3の全教科の評定平均3.0以上","県内の中学校等に在籍し2027年3月卒業・修了見込みであること"];
+ const evidence=["活動実績の証明は最大2件を登録し、実績ごとに1ファイルにまとめる。最上位1件を採点。","指定地域在住者は住民票等、県内の石垣島以外から出願する者は確認書が必要。"];
+ const scoring=[{item:"学力検査",points:250},{item:"教科評定",points:125,notes:"中1～中3の全教科評定平均×25"},{item:"諸活動の実績",points:125},{item:"面接・独自検査",points:50}];
+ const total=scoring.reduce((a,x)=>a+x.points,0);if(total!==550||rows.length!==28)throw Error("score/rank mismatch");
+ const summary="550点＝学力250＋教科評定125＋諸活動の実績125＋面接・独自検査50。";
+ const orientation="11月28日付訂正：入学前オリエンテーションは2027年3月30日（火）。";
+ const message="令和9年度公式募集要項・特色選抜方法・活動実績ランク表を照合。"+orientation+" ランク別点数及び面接とプレゼンの個別配点は非公表。";
+ Object.assign(b,{capacity:240,specialQuotaNumber:48,specialQuotaPercent:20,specialQuotaPercentDecimal:.2,specialQuotaOfficialText:"20%以内（48人以内）",generalQuotaNumberIfMaxSpecial:192});
+ Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",quotaNumber:48,quotaPercent:20,quotaOfficialText:b.specialQuotaOfficialText,eligibility:req,applicationRequirements:req,desiredStudentProfile:["学問を探究し、人間性を高め、自分の可能性を広げる意欲がある","主体的に行動し、考えを発信して他者と協働できる","地域・日本・世界への理解を深め、創造的に挑戦できる"],activityFields:groups.map(x=>x[0]),evaluationItems:scoring.map(x=>x.item),activityEvidenceRequired:true,evidenceDocuments:evidence,schoolApplicationForm:null,interview:{required:true,format:"個人面接",points:null,details:"志望動機・進路希望・高校生活・中学での活動等。面接と独自検査を合わせ50点。"},presentation:{required:true,format:"口頭自己アピール",points:null,duration:"2分",details:"中学校内外の活動から学んだことを1つ選んで述べる。紙資料はA3まで、PC等不可。"},schoolIndependentTest:true,tests:[{name:"学力検査",required:true,points:250,notes:"5教科各50点"},{name:"面接・独自検査",required:true,points:50,notes:"個人面接及び2分間の自己アピール"}],scoring:[...scoring,{item:"合計",points:total}],summary,selectionMethod:summary,notes:["特色面接は2027年2月17日14時30分（14時10分集合）。","Web登録は1月18日～28日正午、書類は2月2日14時必着。",orientation]});
+ Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([main,method,rank,notice,...(r.sourceIds||[])])],achievementRankIds:[rid],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message},fieldStatus:{...r.fieldStatus,specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+summary,general:g.summary,special:summary,achievements:"令和9年度A～Fランク表を収録。",tests:"個人面接・2分間自己アピール"},preparationGuide:{year,checked:day,points:[summary,"評定は全教科平均×25（125点満点）。",...req,...evidence,"口頭プレゼンは2分、紙資料A3まで、PC等不可。","一般選抜の比重5:5。",orientation],sourceId:method,pdfPages:[1],additionalSourceIds:[main,rank,notice],status:"checked"}});
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberYaeyama={date:day,programs:1};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
