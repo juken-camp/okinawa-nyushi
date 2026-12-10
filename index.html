@@ -3746,6 +3746,41 @@ Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([id,...(r.sou
 if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberOkinawaTechnical={date:day,programs:6};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 那覇工業全日制・美里の特色選抜 */
+(function applyDec10NahaTechnicalMisato(D,R,S){
+const day="2026-12-10",year="令和9年度",nahap="https://www.naha-th.open.ed.jp/post.html",misap="https://www.misato-h.open.ed.jp/nyuushi.html",nid="nahako-r9-dec10-method",mid="misato-r9-dec10-method",aid="misato-r9-dec10-rank",rid="misato-r9-dec10-ranks";
+const rows=[
+["nahako-kikai",1,200,["3年間の欠席合計30日以下（届欠含む）","3年間の評定に1がない"],"機械に関する口頭試問4～5問（自分が考える機械について）約15分100点、個人面接約15分100点。",100,["口頭試問",100],null],
+["nahako-jidosha",2,385,["中3の欠席10日以下","中3の各教科評定に1がない"],"自動車・整備に関する口頭試問4～6問と個人面接、各約15分。両者の個別配点は非記載。",null,null,null],
+["nahako-denki",3,100,["各学年の欠席10日以下（届欠含む）","3年間の評定平均3.0以上（小数第2位四捨五入）"],"口頭試問4～5問（計器の目盛、オームの法則、磁界中の電流が受ける力）と個人面接、各約10分。個別配点は非記載。",null,null,null],
+["nahako-graphic",4,80,["3年間の欠席合計30日以下（届欠含む）","中3の各教科評定に1がなく、評定平均3.0以上（小数第3位四捨五入）"],"作文は40分・400字以内、将来の目標に近づく行動を記述。作品3点を持参し制作意図等を質疑込み約10分で説明。",60,["作文",20],null],
+["nahako-fuku",5,200,["3年間の欠席合計30日以下（届欠含む）","3年間の評定平均3.0以上（小数第2位四捨五入）"],"面接約15分50点、手縫い30分150点（玉結び、玉どめ、並縫い、まつり縫い、半返し縫い、ボタン付け）。用具は学校準備、左利き用はさみは持参可。",50,["基礎縫い",150],{required:true,format:"基礎縫い",points:150,duration:"30分"}]
+];
+if(rows.some(([k])=>D[k]?.schoolName!=="那覇工業")||D["misato-f"]?.schoolName!=="美里")throw Error("school key");
+function src(id,name,page,url,title,pages){if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:name,department:"",title:year+" "+title,target_year:year,source_type:title,official_page_url:page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:pages,heading:title,summary:"学校公式の令和9年度掲載資料を確認。",last_checked:day,link_status:"confirmed"});}
+src(nid,"那覇工業",nahap,"https://www.naha-th.open.ed.jp/7f773ed7c3cf80891305d4e116779954255bb662.pdf","特色選抜詳細版","1-5");
+src(mid,"美里",misap,"https://www.misato-h.open.ed.jp/2026/10/cb458154e05853499e4d13bea5da98a3b3ef3427.pdf","特色選抜方法","1");
+src(aid,"美里",misap,"https://www.misato-h.open.ed.jp/2026/10/ae9dc7a9b7943dfbaf6063fc7a93a52e80c20177.pdf","実績ランク表","1");
+function finalize(r,page,id,p,items,req,detail,docs,rank,rankIds,notes){
+const q=r.specialSelection,total=items.reduce((a,x)=>a+x[1],0),summary=total+"点＝"+items.map(x=>x[0]+x[1]).join("＋")+"。",msg="令和9年度特色選抜の配点・出願条件・検査内容を確認。学校別一般選抜詳細は今回未照合。";
+Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",eligibility:["県内中学校等の卒業見込みで学校の求める生徒像を理解する者",...req],applicationRequirements:req,evaluationItems:items.map(x=>x[0]),evidenceDocuments:docs,scoring:[...items.map(([item,points])=>({item,points})),{item:"合計",points:total}],summary,selectionMethod:summary,notes:[detail,...docs,...notes]});
+Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([id,...(rank?[aid]:[]),...(r.sourceIds||[])])],achievementRankIds:rankIds,referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[msg],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message:msg},fieldStatus:{...r.fieldStatus,specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:rank?"confirmed":"not_applicable",generalSelection:"confirmed_prefecture"},userSummary:{...r.userSummary,headline:year+"。"+summary,special:summary+req.join("、")+"。",achievements:rank?"A80・B60・C40・D20点。":"実績の添付は不要。",tests:detail},preparationGuide:{year,checked:day,points:[summary,...req,detail,...docs,...notes,msg],sourceId:id,pdfPages:[p],additionalSourceIds:rank?[aid]:[],status:"checked"}});
+}
+for(const [key,p,ind,req,detail,ip,part,practical] of rows){
+const r=D[key],q=r.specialSelection,docs=["活動実績証明は不要。添付書類がない旨を記した任意様式を提出。"],items=[["学力検査",250],["教科評定",135],...(part?[part,[key==="nahako-graphic"?"プレゼン・面接":"面接",ip]]:[["口頭試問・面接",ind]])];
+if(items.reduce((a,x)=>a+x[1],0)!==385+ind)throw Error(key);
+Object.assign(q,{desiredStudentProfile:["専門分野への関心と学習意欲、基礎学力・生活習慣、技術を生かす意欲"],activityFields:[],activityEvidenceRequired:false,interview:{required:true,format:key==="nahako-graphic"?"プレゼン・面接":"個人面接",points:ip,duration:key==="nahako-denki"||key==="nahako-graphic"?"約10分":"約15分",details:detail},schoolIndependentTest:{required:true,format:"学科別独自検査（面接を含む）",points:ind,details:detail},practicalTest:practical,essay:key==="nahako-graphic"?{required:true,points:20,details:detail}:null,presentation:key==="nahako-graphic"?{required:true,points:60,details:"面接と合計60点。作品3点。"}:null,tests:[{name:"学力検査",required:true,points:250},{name:"独自検査（面接を含む）",required:true,points:ind,details:detail}]});
+finalize(r,nahap,nid,p,items,req,detail,docs,false,[],[]);
+}
+const r=D["misato-f"],q=r.specialSelection,req=["3年間の評定平均3.0以上（小数第2位四捨五入）","各学年の無届欠席4日以内"],detail="個人面接約10分。進路や高校生活への考えを述べるスピーチと質疑を含む。",docs=["特別活動は調査書から評価。大会結果・登録メンバー・資格は証明が必要。"],notes=["特別活動は校内外から1項目、部活動と資格はどちらか1項目を評価。各80点。"];
+const groups=[["特別活動","校内活動",["県規模表彰、生徒会長・副会長","市町村表彰、生徒会役員、部長・副部長","各学年で学級役員、学校行事実行委員","学級役員（単年可）"]],["特別活動","社会・ボランティア",["県規模表彰","市町村表彰","3年継続し実績を評価","3年継続"]],["文化活動","音楽",["県金","県銀・地区金","県銅・地区銀",null]],...["美術","書道","作文・科学・舞踊等"].map(n=>["文化活動",n,["県最優秀・優秀・金","県優良・銀、地区最優秀・金","県佳作・入選・銅、地区銀",null]]),["スポーツ","大会実績",["県代表で九州・全国、県団体ベスト4・個人ベスト8、地区団体準優勝以上・個人ベスト4","県団体ベスト8・個人ベスト16、地区団体ベスト4・個人ベスト8","地区団体ベスト8、地区ブロック優勝",null]],["部活動","継続", [null,null,null,"3年間継続（部活動・スポーツ活動）"]],["資格","検定",["英漢数準2級以上、硬筆毛筆2級以上、ワープロ2級","英漢数3級、硬筆毛筆準2級、ワープロ準2級","硬筆毛筆3級、ワープロ3級",null]]];
+if(!R.some(x=>x.achievementId===rid))R.push({achievementId:rid,schoolName:"美里",recordIds:["misato-f"],referenceYear:year,status:"confirmed",sourceIds:[aid],rows:groups.flatMap(([category,activityName,arr])=>arr.flatMap((criteria,i)=>criteria?[{category,activityName,rank:"ABCD"[i],criteria,points:[80,60,40,20][i]}]:[])),notes:["文化・スポーツは大会規模も考慮。その他の活動は表を参考に判断。"]});
+Object.assign(q,{desiredStudentProfile:["基礎学力と生活習慣、進路への目的意識、学習と文化・体育・特別活動の両立"],activityFields:["特別活動","部活動・資格取得等"],activityEvidenceRequired:true,interview:{required:true,format:"個人面接",points:30,duration:"約10分",details:detail},schoolIndependentTest:null,practicalTest:null,tests:[{name:"学力検査",required:true,points:250},{name:"面接",required:true,points:30,details:detail}]});
+finalize(r,misap,mid,1,[["学力検査",250],["教科評定",135],["特別活動",80],["部活動・資格取得等",80],["面接",30]],req,detail,docs,true,[rid],notes);
+if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNahaTechnicalMisato={date:day,programs:6};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
+
 
 
 
