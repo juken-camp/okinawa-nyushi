@@ -3548,6 +3548,29 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNanbuTech={date:day,programs:4};}
 })(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
 
+
+/* 2026-12-10 宮古工業 令和9年度募集要項照合・詳細基準未確認 */
+(function applyDec10MiyakoTech(D,S){
+ const year="令和9年度",day="2026-12-10",page="https://www.miyako-th.open.ed.jp/post.html",id="miyakoko-r9-dec-main",url="https://www.miyako-th.open.ed.jp/b8191bf74e5636f2524be944715fdb291e3c2f0e.pdf";
+ const specs=[["miyakoko-jm","機械システム類型コース・自動車類型コース"],["miyakoko-dj","電気技術類型コース・情報技術類型コース"],["miyakoko-sj","フードデザイン類型コース・服飾デザイン類型コース"]];
+ for(const [k] of specs){if(!D[k]||D[k].schoolName!=="宮古工業")throw Error(k);}
+ if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:"宮古工業",department:"",title:year+" 入学者選抜募集要項",target_year:year,source_type:"募集要項",official_page_url:page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:"3-6,8-10",heading:"募集定員・特色選抜・一般選抜",summary:"募集人員、出願条件、提出書類、学力検査及び面接日程、一般比重等を確認。詳細な合否判定基準は公式掲載ページにリンクなし。",last_checked:day,link_status:"confirmed"});
+ const warning="令和9年度募集要項は確認済み。詳細な特色・一般合否判定基準とエントリーシートは公式ページに項目名のみで、リンクを確認できない。学力検査以外の特色配点・学科別基準は未確認。";
+ const req=["沖縄県内の中学校等に在籍し、2027年3月卒業・修了見込み","各学科の求める生徒像と重視する観点を理解し、学校の定める出願要件を満たす","特色選抜エントリーシートを提出する"];
+ const docs=["特色選抜エントリーシートは学校公式様式を受検生本人が手書きして提出する。","実績証明の紙提出はWeb出願を利用できない者及びWeb登録済みで登録メンバー・マネージャーの証明を提出する者が対象（A4片面）。","エントリーシートのダウンロード先は公式ページ上で未確認。"];
+ for(const [key,courses] of specs){
+  const r=D[key],b=r.basic,q=r.specialSelection,g=r.generalSelection,oldGuide=r.preparationGuide;
+  r.previousSelectionReference={year:r.referenceYear,specialSelection:JSON.parse(JSON.stringify(q)),preparationGuide:oldGuide?JSON.parse(JSON.stringify(oldGuide)):null};
+  Object.assign(b,{capacity:40,specialQuotaNumber:16,specialQuotaPercent:40,specialQuotaPercentDecimal:0.4,specialQuotaOfficialText:"40%以内（16人以内）",generalQuotaNumberIfMaxSpecial:24});
+  b.secondChoice={...b.secondChoice,available:true,notes:"一般選抜では同一校の他学科を第2志望にできる。特色選抜は1校・1課程・1学科・1コースのみ。学科単位で募集し、類型は2年進級時に選ぶ。"};
+  const summary="特色の学力検査は5教科各50点・250点。その他の配点・総点は令和9年度の詳細基準未確認。令和8年度の参考は600点満点。";
+  Object.assign(q,{referenceYear:year,scoringPublicationStatus:"partial",quotaNumber:16,quotaPercent:40,quotaOfficialText:b.specialQuotaOfficialText,eligibility:req,applicationRequirements:req,desiredStudentProfile:null,activityFields:null,evaluationItems:["学力検査","面接等（詳細な項目・配点は未確認）"],activityEvidenceRequired:null,evidenceDocuments:docs,schoolApplicationForm:["特色選抜エントリーシート（本人直筆）"],otherDocuments:null,interview:{required:true,format:null,points:null,details:"2027年2月18日15時から本校。左胸に指定の名札を着用。形式・時間・配点は詳細基準未確認。"},essay:null,shortEssay:null,presentation:null,practicalTest:null,schoolIndependentTest:null,tests:[{name:"学力検査",required:true,points:250,notes:"一般選抜の各60点のうち思考力等を問う記述式を除いた各50点"},{name:"面接等",required:true,points:null,notes:"2027年2月18日15時から"}],scoring:[{item:"学力検査",points:250}],summary,selectionMethod:summary,notes:[warning,"令和8年度参考（今年度未確認）：学力250、教科評定150、活動実績150、面接等50、計600点。","特色のみの出願は不可。"]});
+  Object.assign(g,{recordRatio:5,examRatio:5,officialRatio:"5:5",ratioType:"standard_5_5",sameAsPrefecturalStandard:true,recordEmphasis:false,examEmphasis:false,interview:{required:true,format:null,points:null,treatment:"2027年3月4日13時15分から。特色選抜で同校の面接を受けた者は免除。"},summary:"調査書：学力検査等＝5：5。各教科の傾斜配点なし。",selectionMethod:"調査書・学力検査・面接等の結果をもとに選抜。",notes:["学力検査は5教科各60点、各50分。","一般選抜では同一校の他学科を第2志望にできる。"]});
+  Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([id,...(r.sourceIds||[])])],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[warning],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message:warning},fieldStatus:{...r.fieldStatus,basic:"confirmed",generalSelection:"confirmed",specialEligibility:"partial",specialProfile:"not_found",specialEvaluation:"partial",specialDocuments:"partial",specialTests:"partial",specialScoring:"partial",achievements:"not_found",secondChoice:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+summary,general:g.summary,special:summary,achievements:"令和9年度の詳細基準未確認。",tests:"学力検査・面接等"},preparationGuide:{year,checked:day,points:[summary,...req,...docs,"特色面接等は2027年2月18日15時開始。一般面接は3月4日13時15分開始（特色で同校面接済みなら免除）。","募集は学科単位。2年進級時に "+courses+" を選択。",warning],sourceId:id,pdfPages:[3,4,5,6,8,9,10],additionalSourceIds:[],status:"checked"}});
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberMiyakoTech={date:day,programs:3,detailCriteria:"未確認"};}
+})(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
