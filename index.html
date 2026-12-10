@@ -3721,6 +3721,32 @@ r.reviewRequired=true;r.reviewReasons=[msg];if(r.r9Audit)r.r9Audit.message=msg;
 }
 })(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 沖縄工業 令和9年度募集要項照合 */
+(function applyDec10OkinawaTechnical(D,R,S){
+const year="令和9年度",day="2026-12-10",name="沖縄工業",id="okiko-r9-dec10-method",page="https://www.okinawa-th.open.ed.jp/post-21.html",url="https://www.okinawa-th.open.ed.jp/fbcacc88cd0cca78041726dccc1f985bafffab7c.pdf";
+const rows=[["okiko-denshiki",15,"筆記試験","中学校学習指導要領の範囲の筆記試験。"],["okiko-johoden",16,"筆記試験","中学校学習指導要領の範囲の筆記試験。"],["okiko-kenchiku",17,"作図","等角図・投影図等の簡単な作図。約15cmの定規を持参。"],["okiko-doboku",18,"作文","中学で努力したことと土木科入学後の目標を600～800字で記述。"],["okiko-kagaku",19,"グループワーク","課題は当日発表。主体性・協調性・意思疎通を評価。受検者が1人の場合は面接のみ。"],["okiko-seikatsu",20,"筆記試験","中学校技術・家庭科の家庭分野（保育・食生活）から出題。"]];
+if(rows.some(([key])=>D[key]?.schoolName!==name))return;
+if(!S.some(x=>x.source_id===id))S.push({source_id:id,school_name:name,department:"",title:year+" 入学者選抜募集要項・選抜方法",target_year:year,source_type:"募集要項",official_page_url:page,direct_file_url:url,file_format:"PDF",pdf_viewer_page:"3-5,8,15-21",heading:"募集概要・特色選抜・一般選抜・学科別選抜方法",summary:"出願条件、配点、学科別独自検査、実績証明を確認。",last_checked:day,link_status:"confirmed"});
+const req=["3年間の評定平均3.0以上（27評定合計81以上）","無届欠席5日以内"];
+const items=[["学力検査",250],["教科評定",150],["特別活動等",40],["資格",20],["特別活動の記録",20],["行動の記録",20],["独自検査",70],["面接",30]];
+const total=items.reduce((a,x)=>a+x[1],0);if(total!==600)throw Error("okiko total");
+const summary="600点満点＝学力250＋調査書250＋独自検査70＋面接30。";
+const docs=["大会・資格の実績証明をWeb出願時に添付。団体種目は登録メンバーの証明も必要。","学校指定の特色選抜エントリーシート（沖工特色第1号様式）を記入して実績証明とともに添付。申請した実績・資格は調査書にも記載。"];
+const common=["実技4教科の評定は1.25倍。特別活動等は最大2項目、各20点。資格は1項目最大20点。","特色選抜集合：2027年2月10日13時、本校体育館。","個人面接約15分、教職員2名。面接A30点・B20点・C10点。"];
+for(const [key,p,format,detail] of rows){
+const r=D[key],q=r.specialSelection,g=r.generalSelection,k=key==="okiko-kagaku";
+const conflict="工業化学科の特色募集人員は募集要項本文p.2に16名、学科別選抜方法p.17に12名と記載が不一致。県公表値40%以内（16名）を維持し、学校への確認が必要。";
+const message="令和9年度募集要項の配点・出願条件・独自検査を確認。特別活動等・資格取得の詳細配点別紙と令和9年度合否判定基準は未確認。"+(k?" "+conflict:"");
+const test={required:k?"条件付き":true,format,points:70,details:detail,duration:"50分"};
+const interview={required:true,format:"個人面接",points:30,duration:"約15分",details:"教職員2名。A30点・B20点・C10点。志望理由、進路希望、高校生活の目標、中学での活動等。"};
+Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",eligibility:["県内中学校等を2027年3月に卒業見込みで学校の求める生徒像を理解する者",...req],applicationRequirements:req,desiredStudentProfile:["協働し継続的に学べる生徒","ものづくりや資格、部活動等に積極的な生徒","専門分野の進学・就職への意欲がある生徒"],activityEvidenceRequired:true,evidenceDocuments:docs,interview,schoolIndependentTest:test,essay:key==="okiko-doboku"?{required:true,format:"作文",points:70,details:detail}:null,tests:[{name:"学力検査",required:true,points:250,details:"各教科50点、記述式問題を除く。"},{name:"独自検査",required:test.required,points:70,details:detail},{name:"面接",required:true,points:30,details:interview.details}],scoring:[...items.map(([item,points])=>({item,points})),{item:"合計",points:total}],selectionMethod:summary,summary,notes:[...common,detail,...docs,...(k?[conflict]:[])]});
+Object.assign(g,{recordRatio:5,examRatio:5,officialRatio:"5:5",summary:"調査書：学力検査等＝5：5。",selectionMethod:"調査書・学力検査・面接等により判定。各教科60点で傾斜配点なし。学校独自の学力検査なし。",schoolIndependentTest:null});
+Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([id,...(r.sourceIds||[])])],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message},fieldStatus:{...r.fieldStatus,specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"partial",generalSelection:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+summary,special:summary+" "+req.join("、")+"。"+detail,achievements:"令和9年度の活動・資格詳細配点別紙は未確認。",tests:"学力・"+format+"・個人面接"},preparationGuide:{year,checked:day,points:[summary,...req,...common,detail,...docs,"一般選抜の比重5:5。",message],sourceId:id,pdfPages:[3,4,5,8,p,21],status:"checked"}});
+}
+if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberOkinawaTechnical={date:day,programs:6};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
+
 
 
 
