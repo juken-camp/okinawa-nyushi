@@ -3571,6 +3571,30 @@ function hijuTxt(j){
  if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberMiyakoTech={date:day,programs:3,detailCriteria:"未確認"};}
 })(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
 
+
+/* 2026-12-10 公式note移行校の新年度資料掲載先を再確認（本文未照合） */
+(function applyDec10NoteSchools(D,S){
+ const day="2026-12-10",year="令和9年度";
+ const schools=[
+ {name:"読谷",keys:["yomitan-f"],id:"yomitan-r9-dec-note",page:"https://yomitan-h-hs.note.jp/m/m894a841d4609",home:"https://yomitan-h-hs.note.jp/",title:"11月13日付け更新版募集要項・顕著な実績点数化一覧・求める生徒像",msg:"11月13日付け更新版の募集要項（2ページの特色選抜募集定員の訂正）、顕著な実績点数化一覧表、求める生徒像の掲載を確認。添付資料本文は未照合。訂正後の人数や詳細配点は公式資料で確認してください。"},
+ {name:"首里",keys:["shuri-f","shuri-sen"],id:"shuri-r9-dec-note",page:"https://shuri-h-hs.note.jp/",home:"https://shuri-h-hs.note.jp/",title:"令和9年度入学生募集要項",msg:"学校公式noteに令和9年度入学生募集要項の掲載を確認。添付資料本文は未照合。普通科・染織デザイン科の今年度の個別条件、配点、実技等は公式資料で確認してください。"},
+ {name:"西原",keys:["nishihara-bunri","nishihara-kenko"],id:"nishihara-r9-dec-note",page:"https://nishihara-h-hs.note.jp/m/mb57d69be75cf",home:"https://nishihara-h-hs.note.jp/",title:"令和9年度入学者選抜実施要項・各種様式",msg:"令和9年度募集要項、受検生心得、特色・一般・第2次募集の実技検査希望届、選択科目希望調査票（全員）、特別進学クラス希望調査票（文理コース受検者のみ）の掲載案内を確認。添付資料本文・適用条件・配点は未照合。"},
+ {name:"向陽",keys:["koyo-f","koyo-kb","koyo-ri"],id:"koyo-r9-dec-note",page:"https://koyo-h-hs.note.jp/m/mef1866319590",home:"https://koyo-h-hs.note.jp/",title:"令和9年度募集要項・特色及び一般合否判定基準",msg:"令和9年度募集要項、特色・一般合否判定基準、賞状等なし証明書（向陽独自様式）の掲載案内を確認。添付資料本文・学科別条件・実績配点は未照合。"}
+ ];
+ for(const c of schools)for(const key of c.keys){if(!D[key]||D[key].schoolName!==c.name)throw Error(key);}
+ for(const c of schools){
+ if(!S.some(s=>s.source_id===c.id))S.push({source_id:c.id,school_name:c.name,department:"",title:year+" "+c.title,target_year:year,source_type:"学校公式掲載案内",official_page_url:c.page,direct_file_url:null,file_format:"HTML",pdf_viewer_page:null,heading:c.title,summary:c.msg,last_checked:day,link_status:"confirmed"});
+ for(const key of c.keys){
+ const r=D[key],msg=c.msg+" 下欄の学校独自の検査・配点は令和8年度参考です。";
+ r.schoolOfficialSiteUrl=c.home;r.schoolAdmissionPageUrl=c.page;
+ r.sourceIds=[...new Set([c.id,...(r.sourceIds||[])])];
+ r.r9PublicationStatus="published_detail_review_pending";r.r9Audit={...r.r9Audit,checked:day,targetYear:year,status:"published_detail_review_pending",sourceUrl:c.page,message:msg};r.reviewRequired=true;r.reviewReasons=[msg];
+ if(r.preparationGuide){r.preparationGuide={...r.preparationGuide,checked:day,status:"needs_source",points:[msg],additionalSourceIds:[...new Set([c.id,...(r.preparationGuide.additionalSourceIds||[])])]};}
+ }
+ }
+ if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNoteSchools={date:day,schools:4,programs:8,detailCriteria:"添付本文未照合"};}
+})(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
