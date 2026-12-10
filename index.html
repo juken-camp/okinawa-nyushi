@@ -3780,6 +3780,34 @@ finalize(r,misap,mid,1,[["学力検査",250],["教科評定",135],["特別活動
 if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberNahaTechnicalMisato={date:day,programs:6};}
 })(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
 
+/* 2026-12-10 具志川商業 令和9年度募集要項・実績ランク照合 */
+(function applyDec10GushikawaCommercial(D,R,S){
+const year="令和9年度",day="2026-12-10",name="具志川商業",page="https://www.gushikawa-ch.open.ed.jp/",id="gushisho-r9-dec10-method",sid="gushisho-r9-dec10-rank",rid="gushisho-r9-dec10-ranks";
+const rows=[["gushisho-rk",40,12,2],["gushisho-ob",40,12,2],["gushisho-bm",40,12,2],["gushisho-js",80,24,4]],keys=rows.map(x=>x[0]);
+if(rows.some(([k,cap])=>D[k]?.schoolName!==name||D[k]?.basic?.capacity!==cap))throw Error("gushisho keys/capacity");
+function src(source_id,title,direct_file_url,pages){if(!S.some(x=>x.source_id===source_id))S.push({source_id,school_name:name,department:"",title:year+" "+title,target_year:year,source_type:title,official_page_url:page,direct_file_url,file_format:"PDF",pdf_viewer_page:pages,heading:title,summary:"2026年10月28日掲載の学校公式資料。",last_checked:day,link_status:"confirmed"});}
+src(id,"入学者募集要項","https://www.gushikawa-ch.open.ed.jp/32db2214a9ac29c920203064b54cac61407976b9.pdf","3-5,7,12-13");
+src(sid,"特色選抜実績ランク表","https://www.gushikawa-ch.open.ed.jp/f023c0656033ead6bdfb36aebd902ba22e6fecb5.pdf","1");
+const groups=[["文化活動","珠算",["県大会準優勝以上","県大会入賞","県大会出場"]],["文化活動","音楽",["県大会金賞","県大会銀賞","県大会出場"]],...["作文・英語","科学・社会","図画・書道","意見発表"].map(n=>["文化活動",n,["県大会最優秀・優秀","県大会優良","県大会入選以上"]]),["スポーツ活動","大会実績",["県ベスト4以上・各種競技県代表以上","県ベスト8以上・地区準優勝以上","学校代表"]],["特別活動","社会・ボランティア",["市町村会の表彰・生徒会長","社会活動表彰（校内除く）・外部活動2年以上・生徒会副会長","外部活動1年以上2年未満・校内活動2年以上・生徒会書記会計"]],...["英語検定","漢字検定","数学検定"].map(n=>["資格取得",n,["準2級以上","3級","4級"]]),["資格取得","珠算・暗算検定",["3段以上","1級～2段","2級"]],...["ワープロ検定","パソコン検定"].map(n=>["資格取得",n,["2級以上","3級以上","4級"]])];
+if(!R.some(x=>x.achievementId===rid))R.push({achievementId:rid,schoolName:name,recordIds:keys,referenceYear:year,status:"confirmed",sourceIds:[sid],rows:groups.flatMap(([category,activityName,arr])=>[...arr,"上記に該当しないもの"].map((criteria,i)=>({category,activityName,rank:"ABCD"[i],criteria,points:null}))),notes:["高評価の実績1件を選択。証明資料は3ファイル以内（大会規模・登録選手の証明を含む）。ランクごとの得点は公式資料に記載なし。"]});
+const items=[["学力検査",250],["教科評定",150],["特別活動・部活動・資格取得等",60],["面接",40]],total=items.reduce((a,x)=>a+x[1],0);if(total!==500)throw Error("gushisho total");
+const req=["3年間の27評定の平均3.0以上（小数第2位四捨五入）"],profile=["生活習慣と学習意欲","商業分野の学習・資格取得への関心","相互尊重と主体的・協働的な学習"];
+const fields=["野球","女子ソフトボール","女子バスケットボール","女子バレーボール","珠算"];
+const detail="特別枠のみ実技40点。野球は送球・打撃・走塁、女子ソフトは捕球送球・守備（投手は投球）・打撃・走塁、女子バスケはドリブル・レイアップ・パスからのジャンプシュート、女子バレーはサーブ・オーバー/アンダーパス・レシーブ、珠算は乗算・除算・見取算各10問を計12分（1級～段位程度）。";
+const docs=["学校指定の特色選抜申請書（特別枠は専用様式）をWeb出願で登録。","実績は最高評価の1件。証明資料は最大3ファイル、団体競技は登録選手の証明も必要。"];
+const summary="通常500点＝学力250＋教科評定150＋活動実績等60＋面接40。特別枠は実技40点追加の540点。";
+const message="令和9年度の募集要項・特色選抜実績ランク表を確認。ランク別点数は未確認（活動実績等は60点満点）。";
+for(const [key,cap,normal,extra] of rows){
+const r=D[key],q=r.specialSelection,g=r.generalSelection,quota="通常"+normal+"名程度＋特別枠"+extra+"名以内（定員"+cap+"名）。県公表の35%以内は特別枠を含む。";
+const notes=[quota,"実技4教科の評定を1.25倍し150点満点。活動実績は1項目を評価。","特色選抜面接は2027年2月17日14:30開始、14:10までに視聴覚教室集合。特別枠は面接後に実技。",detail,...docs];
+Object.assign(q,{referenceYear:year,scoringPublicationStatus:"confirmed",eligibility:["県内の中学校等を2027年3月に卒業見込みで学校の求める生徒像を理解する者",...req],applicationRequirements:req,desiredStudentProfile:profile,activityFields:["特別活動","部活動","資格取得等"],evaluationItems:items.map(x=>x[0]),activityEvidenceRequired:true,evidenceDocuments:docs,interview:{required:true,format:"個人面接",duration:"約10分",points:40,details:"面接官2名。志望理由・進路・高校での目標・中学での活動など。"},schoolIndependentTest:null,practicalTest:{required:null,format:"特別枠のみ実技",points:40,details:detail},specialFrame:{...q.specialFrame,available:true,activityFields:fields,scoring:[{item:"通常枠の合計",points:500},{item:"特別枠実技",points:40},{item:"特別枠合計",points:540}],notes:[quota,detail]},tests:[{name:"学力検査",required:true,points:250},{name:"個人面接",required:true,points:40},{name:"実技",required:null,points:40,details:"特別枠のみ。"}],scoring:[...items.map(([item,points])=>({item,points})),{item:"合計",points:500}],selectionMethod:summary,summary,notes});
+Object.assign(g,{recordRatio:5,examRatio:5,officialRatio:"5:5",summary:"調査書：学力検査等＝5：5。",selectionMethod:"調査書・学力検査等・面接等による判定。面接は志願者全員、傾斜配点・くくり募集なし。",interview:{...g.interview,required:true,treatment:"全員対象。2027年3月4日午後。"},schoolIndependentTest:null,notes:["他学科への第二志望可。学力検査は各50分・各60点。","2027年3月3日・4日学力検査、4日午後面接。"]});
+Object.assign(r,{schoolAdmissionPageUrl:page,sourceIds:[...new Set([id,sid,...(r.sourceIds||[])])],achievementRankIds:[rid],referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[message],r9Audit:{...r.r9Audit,checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message},fieldStatus:{...r.fieldStatus,specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"confirmed",achievements:"confirmed",generalSelection:"confirmed",secondChoice:"confirmed"},userSummary:{...r.userSummary,headline:year+"。"+summary,special:summary+quota,achievements:"令和9年度A～Dランク基準を収録。ランク別配点は未確認。",tests:"学力・個人面接（特別枠は実技）"},preparationGuide:{year,checked:day,points:[summary,...req,...notes,"一般選抜5:5、全員面接、傾斜配点なし。",message],sourceId:id,pdfPages:[3,4,5,7,12,13],additionalSourceIds:[sid],status:"checked"}});
+}
+if(D._meta){const a=Object.values(D).filter(v=>v.schoolName);D._meta.practicalGuideCurrentPrograms=a.filter(v=>v.preparationGuide?.year===year&&v.preparationGuide.status==="checked").length;D._meta.practicalGuidePreviousPrograms=a.filter(v=>v.preparationGuide?.year==="令和8年度"&&v.preparationGuide.status==="checked").length;D._meta.decemberGushikawaCommercial={date:day,programs:4};}
+})(window.ADMISSION_DETAILS,window.ACHIEVEMENT_RANKS.records,window.ADMISSION_SOURCES);
+
+
 
 
 
