@@ -6312,6 +6312,39 @@ applyDecemberOfficialReview(window.ADMISSION_DETAILS, window.ADMISSION_SOURCES, 
   }
 });
 
+/* 2026-12-31 名護高校 令和9年度募集要項（12/22訂正版）確認。旧ランク表は年度を維持。 */
+(function applyNagoR9Correction(D,S){
+ const year="令和9年度",day="2026-12-31",page="https://nago-h-hs.note.jp/n/n217b706d1e95",pdf="https://nago-h-hs.note.jp/api/v2/attachments/download/09145b79cc9fbc00308ede24fbba087a";
+ const sid="nago-r9-guidelines-20261222",notice="nago-r9-correction-20261222";
+ const docs=[
+  {source_id:sid,school_name:"名護",department:"普通科・フロンティア科",title:"令和9年度 名護高校 入学者選抜募集要項（12月22日訂正版）",target_year:year,source_type:"学校公式募集要項",official_page_url:page,direct_file_url:pdf,file_format:"PDF",pdf_viewer_page:null,heading:"募集定員・特色選抜・一般選抜",summary:"2～5頁（特色選抜）、6～9頁（一般選抜・検査）",last_checked:day,link_status:"confirmed"},
+  {source_id:notice,school_name:"名護",department:"普通科・フロンティア科",title:"学校公式 令和9年度募集要項の訂正のお知らせ（12月22日）",target_year:year,source_type:"訂正告知",official_page_url:page,direct_file_url:page,file_format:"HTML",pdf_viewer_page:null,heading:"過年度卒業者の健康診断書の発行年の訂正",last_checked:day,link_status:"confirmed"}
+ ];
+ for(const s of docs)if(!S.some(x=>x.source_id===s.source_id))S.push(s);
+ const commonEvidence="実績はランク表で最上位1項目。賞状・認定証等の写し、大会実施要項、団体競技は登録メンバー証明も添え、A4に統一した1つのPDFをWeb出願時に添付。学校名・氏名・実績を記載し、複数枚は通し番号を付ける。";
+ const health="一般選抜：過年度卒業者のみ、2027年（令和9年）1月以降に発行された健康診断書を提出（12月22日訂正）。現役の中学3年生は対象外。";
+ const intake="附属桜中学校からの入学予定者数を差し引いた人数が高校からの募集定員。";
+ const method="特色選抜は調査書・学力検査（記述式を除く5教科250点）・実績資料等で総合判断。特色選抜の面接は実施しない。";
+ const remaining="募集要項の本文は令和9年度で確認済み。別紙の令和9年度合否基準・実績分野別ランク表の細目と項目別配点は今回未確認のため、保存済みのランク表は令和8年度参考とする。";
+ for(const id of ["nago-f","nago-fr"]){
+  const r=D[id];if(!r||r.schoolName!=="名護")throw Error(id+" missing");
+  const normal=id==="nago-f",b=r.basic,q=r.specialSelection,g=r.generalSelection;
+  const grade=normal?"4.0":"4.3",quota=normal?"25%以内（特別枠5%以内を含む）":"25%程度";
+  const special=normal?"普通科特別枠：評定平均3.3以上、実績の有無に関わらず指定5種目で県上位・九州・全国レベルの能力を有し、入部意思等の要件を満たす者。Webで特別枠希望にチェックし、名護特別枠様式1をPDF添付。":"フロンティア科に特別枠はない。";
+  const practical=normal?"普通科特別枠のみ実技検査：2月16日（火）13:00集合・13:30開始、名護高校体育館。必要な用具は各自準備。":"フロンティア科は特色選抜の面接・特別枠実技検査なし。";
+  const req=[(normal?"普通科一般枠":"フロンティア科")+"：評定平均"+grade+"以上（27評定の合計÷27、小数第2位を四捨五入）","行動・出席状況が良好","Dランク以上の実績を最上位1項目で証明"+(normal?"（特別枠は別要件）":""),special];
+  const deadlines="特色・一般の書類受付は2月1～2日（2日14時必着）。Web志願情報登録は1月28日正午まで。";
+  const frame=normal?{available:true,officialSymbol:"◎",applicationCheckRequired:true,officialText:"特別枠5%以内（Webで希望にチェック）",activityFields:["男子硬式野球部","女子バスケットボール部","男子サッカー部","男子ラグビーフットボール部","男子バスケットボール部"]}:{available:false,officialSymbol:"×",applicationCheckRequired:false,officialText:"特別枠なし"};
+  Object.assign(b,{specialQuotaNumber:null,specialQuotaNumberType:"percentage_only_external_intake_not_confirmed",specialQuotaOfficialText:quota,generalQuotaNumber:null,generalQuotaNumberIfMaxSpecial:null,generalQuotaFormula:"入学定員から附属桜中学校の入学予定者数と特色選抜合格者数を差し引いた人数",specialFrame:frame});
+  Object.assign(q,{referenceYear:year,quotaNumber:null,quotaOfficialText:quota,specialFrame:frame,eligibility:["令和9年3月に沖縄県内の中学校卒業見込み","志願目的が明確で入学後に文武両道を実践する意欲"],applicationRequirements:req,desiredStudentProfile:["志を持ち主体的に課題解決・探究に取り組み、文武両道・進路実現を目指す生徒"],evaluationItems:["調査書","学力検査","実績資料等",...(normal?["特別枠のみ実技検査"]:[])],activityEvidenceRequired:normal?null:true,evidenceDocuments:[commonEvidence,...(normal?["特別枠のみ：名護特別枠様式1（PDF）をWeb添付。Dランク以上の実績があれば実績資料も添付、様式1との結合可。紙原本不要。一般枠併願希望かつ評定4.0以上の場合は様式1の1①に○。"]:[])],interview:{required:false,details:"特色選抜の面接は令和9年度から実施しない。"},practicalTest:normal?{required:null,format:"普通科特別枠の志願者のみ実施",details:practical}:{required:false,details:"特別枠なし"},tests:[{name:"学力検査",required:true,points:250,notes:"思考力等を問う記述式問題を除く各教科50点。"}],scoring:null,scoringPublicationStatus:"partial",selectionMethod:method,summary:method,notes:[deadlines,intake,...(normal?[special,practical]:[]),remaining]});
+  Object.assign(g,{referenceYear:year,interview:{required:true,format:"一般選抜志願者全員",details:"3月4日（木）13:30開始。"},selectionMethod:"調査書、学力検査（各教科60点）と面接等を総合判定。調査書：学力検査等＝4.5：5.5。",summary:"調査書4.5：学力検査等5.5。一般選抜は全志願者に面接を実施。",notes:[health,deadlines,intake]});
+  const points=[req[0]+"。行動・出席良好、Dランク以上の実績が必要"+(normal?"（普通科一般枠）。":"。"),method,special,practical,commonEvidence,intake+" 特色選抜は"+quota+"。",health];
+  Object.assign(r,{schoolOfficialSiteUrl:"https://nago-h-hs.note.jp/",schoolAdmissionPageUrl:page,referenceYear:year,status:"current_confirmed",r9PublicationStatus:"school_detail_partial",dataCompleteness:"school_detail_partial",reviewRequired:true,reviewReasons:[remaining],sourceIds:[sid,notice,...(r.sourceIds||[]).filter(x=>!["school-04-main","school-04-page","r9-20261210-nago-r9-archive",sid,notice].includes(x))],r9Audit:{checked:day,targetYear:year,status:"school_detail_partial",sourceUrl:page,message:remaining},preparationGuide:{year,checked:day,status:"checked",sourceId:sid,pdfPages:normal?[3,4,6]:[4,6],additionalSourceIds:[notice],points},r9VerifiedHighlights:{page,sourceIds:[sid,notice],points,remaining,checked:day}});
+  Object.assign(r.userSummary,{headline:year+"募集要項（12月22日訂正版）。特色面接なし。",general:g.summary,special:method,achievements:"Dランク以上（一般枠・フロンティア科）。ランク細目は学校公式資料を再確認。",tests:normal?"特色：面接なし・特別枠のみ実技、一般：面接あり":"特色：面接・実技なし、一般：面接あり"});
+  Object.assign(r.fieldStatus,{specialEligibility:"confirmed",specialProfile:"confirmed",specialEvaluation:"confirmed",specialDocuments:"confirmed",specialTests:"confirmed",specialScoring:"partial",achievements:"previous_reference"});
+ }
+})(window.ADMISSION_DETAILS,window.ADMISSION_SOURCES);
+
 const ADMISSION_DETAILS = window.ADMISSION_DETAILS || {};
 const ACHIEVEMENT_RECORDS_RAW = (window.ACHIEVEMENT_RANKS && window.ACHIEVEMENT_RANKS.records) || [];
 const ACHIEVEMENT_RECORDS = Array.isArray(ACHIEVEMENT_RECORDS_RAW)
